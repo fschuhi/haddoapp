@@ -1,45 +1,47 @@
-import { shortLabel } from './format.js'
-
-// The rows of the book page: the fields of one book from books.json, each with a German
-// caption. Generic on purpose: a field that the export adds later shows up without a change here.
-
-// Fields the book page does not show as a row: book_id is only an internal number,
-// and the cover is shown as a picture, not as its file name.
-export const HIDDEN_FIELDS = ['book_id', 'cover_file']
-
-// The German caption in front of each value. A field without a caption here shows its
-// key from books.json instead, e.g. "publisher"; adding the caption is then one line.
-export const FIELD_CAPTIONS = {
-  isbn13: 'ISBN',
-  title: 'Titel',
-  authors: 'Autoren',
-  room: 'Raum',
-  space_label: 'Regal',
-  bin_label: 'Fach',
-  position: 'Position',
-  tags: 'Tags',
-}
+// The rows of the book page: one book from books.json as a list of rows, each with a German
+// caption. ROW_DEFINITIONS below decides which rows there are and in which order: a field
+// of books.json shows on the book page only if a row definition uses it.
 
 // True if a value has nothing to show: null, empty text, or no tags.
 function isEmpty(value) {
   return value == null || value === '' || (Array.isArray(value) && value.length === 0)
 }
 
-// The value as text, the way the book page shows it.
-function displayValue(key, value) {
-  // As in the grid: "rack 02" -> "02", "box 01" -> "01"
-  if (key === 'space_label' || key === 'bin_label') return shortLabel(value)
-  if (Array.isArray(value)) return value.join(', ')
-  return String(value)
-}
+// One definition per row, in the order of the book page:
+// - caption: the German caption in front of the value
+// - value(book): the text of the row; empty (null, '') leaves the row out
+// - warning(book), optional: true if the row points to a data error; the book page shows it in red
+export const ROW_DEFINITIONS = [
+  { caption: 'Titel', value: (book) => book.title },
+  { caption: 'Autoren', value: (book) => book.authors },
+  { caption: 'ISBN', value: (book) => book.isbn13 },
+  {
+    // Spelled out, with every label as it is in the database: "Magazin, rack 01, box 03 (7)".
+    // The grid shortens it (formatLocation in format.js); here nothing is shortened.
+    // A missing label is left out, e.g. "Wohnzimmer, Tisch (3)" for a space without bins.
+    caption: 'Ort',
+    value: (book) => {
+      const labels = [book.room, book.space_label, book.bin_label].filter(
+        (label) => !isEmpty(label)
+      )
+      const position = book.position == null ? '' : ` (${book.position})`
+      const location = labels.join(', ') + position
+      // Every book should have a room; one without is a data error that must not go unnoticed.
+      return isEmpty(book.room) ? `room missing! ${location}`.trim() : location
+    },
+    warning: (book) => isEmpty(book.room),
+  },
+  { caption: 'Tags', value: (book) => book.tags.join(', ') },
+]
 
-// The rows for one book, as { caption, value }, in the order of the fields in books.json.
-// Hidden and empty fields are left out, so a book with little information gets few rows.
+// The rows for one book, as { caption, value }, plus warning: true for a row in red.
+// Empty rows are left out, so a book with little information gets few rows.
 export function bookPageRows(book) {
-  return Object.entries(book)
-    .filter(([key, value]) => !HIDDEN_FIELDS.includes(key) && !isEmpty(value))
-    .map(([key, value]) => ({
-      caption: FIELD_CAPTIONS[key] ?? key,
-      value: displayValue(key, value),
-    }))
+  return ROW_DEFINITIONS.flatMap((definition) => {
+    const value = definition.value(book)
+    if (isEmpty(value)) return []
+    const row = { caption: definition.caption, value }
+    if (definition.warning?.(book)) row.warning = true
+    return [row]
+  })
 }

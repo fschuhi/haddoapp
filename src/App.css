@@ -140,3 +140,8 @@ h1 {
 .book-page-rows dd {
   margin: 0;
 }
+
+/* A row that points to a data error, e.g. a book without a room: red, so it is noticed. */
+.book-page-warning {
+  color: #c00;
+}

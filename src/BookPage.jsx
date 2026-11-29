@@ -45,7 +45,7 @@ export default function BookPage({ book, onClose }) {
         {bookPageRows(book).map((row) => (
           <Fragment key={row.caption}>
             <dt>{row.caption}</dt>
-            <dd>{row.value}</dd>
+            <dd className={row.warning ? 'book-page-warning' : undefined}>{row.value}</dd>
           </Fragment>
         ))}
       </dl>

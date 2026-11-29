@@ -17,15 +17,12 @@ const ueberBuecher = JSON.parse(`{
 }`)
 
 describe('bookPageRows', () => {
-  test('a full book: rows in books.json order, with German captions, without book_id and cover_file', () => {
+  test('a full book: location spelled out, tags joined with ", "', () => {
     expect(bookPageRows(ueberBuecher)).toEqual([
-      { caption: 'ISBN', value: '9780000000002' },
       { caption: 'Titel', value: 'Über Bücher' },
       { caption: 'Autoren', value: 'Erika Mustermann' },
-      { caption: 'Raum', value: 'Magazin' },
-      { caption: 'Regal', value: '02' },
-      { caption: 'Fach', value: '01' },
-      { caption: 'Position', value: '2' },
+      { caption: 'ISBN', value: '9780000000002' },
+      { caption: 'Ort', value: 'Magazin, rack 02, box 01 (2)' },
       { caption: 'Tags', value: 'Mathematik, Physik' },
     ])
   })
@@ -46,28 +43,25 @@ describe('bookPageRows', () => {
     }
     expect(bookPageRows(scannedBook)).toEqual([
       { caption: 'ISBN', value: '9780000000019' },
-      { caption: 'Raum', value: 'Magazin' },
-      { caption: 'Regal', value: '01' },
-      { caption: 'Fach', value: '01' },
-      { caption: 'Position', value: '1' },
+      { caption: 'Ort', value: 'Magazin, rack 01, box 01 (1)' },
     ])
   })
 
-  test('tags are joined with ", "', () => {
-    expect(bookPageRows({ tags: ['Astrophysik', 'Moderation', 'Zoologie'] })).toEqual([
-      { caption: 'Tags', value: 'Astrophysik, Moderation, Zoologie' },
-    ])
+  test('a space without bins: the missing bin is left out of the location', () => {
+    const book = {
+      room: 'Wohnzimmer',
+      space_label: 'Tisch',
+      bin_label: null,
+      position: 3,
+      tags: [],
+    }
+    expect(bookPageRows(book)).toEqual([{ caption: 'Ort', value: 'Wohnzimmer, Tisch (3)' }])
   })
 
-  test('a field without a caption shows its key from books.json', () => {
-    expect(bookPageRows({ publisher: 'Beispielverlag' })).toEqual([
-      { caption: 'publisher', value: 'Beispielverlag' },
-    ])
-  })
-
-  test('a rack or box label without digits stays unchanged', () => {
-    expect(bookPageRows({ space_label: 'cupboard A', bin_label: null })).toEqual([
-      { caption: 'Regal', value: 'cupboard A' },
+  test('a book without a room: the location is a warning', () => {
+    const book = { room: null, space_label: 'rack 01', bin_label: 'box 03', position: 7, tags: [] }
+    expect(bookPageRows(book)).toEqual([
+      { caption: 'Ort', value: 'room missing! rack 01, box 03 (7)', warning: true },
     ])
   })
 })
