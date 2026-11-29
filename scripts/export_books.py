@@ -1,10 +1,12 @@
 """Export books.json for haddoapp from a copy of the haddolib database.
 
-Usage: export_books.py DB BOOKS
+Usage: export_books.py DB BOOKS SYNOPSES
 
 Reads the view book_current (one row per book) and the tags (book_tag + tag),
 and writes one JSON list with one object per book, in shelf order. The
 database is opened read-only, so this script cannot change the copy.
+SYNOPSES is the synopses folder the app serves; it is only looked at, to
+know which books have a synopsis.
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ from typing import Any
 # symlinks in public/; on the NAS they will be folders next to the app.
 COVERS_FOLDER = "covers"
 PHOTOS_FOLDER = "photos"
+SYNOPSES_FOLDER = "synopses"
 
 # Shelf order: room, then space (rack), bin (box), position. book_id last,
 # so two books with the same position still come out in a stable order.
@@ -60,6 +63,22 @@ def cover_file_from_ref(cover_ref: str | None) -> str | None:
     return f"{PHOTOS_FOLDER}/{cover_ref}"
 
 
+def synopsis_file_for(isbn13: str | None, synopses_path: Path) -> str | None:
+    """Path of the book's synopsis relative to the app, or None if it has none.
+
+    haddolib writes one file <isbn13>.txt per ISBN it found in ISBNdb; an
+    empty file means ISBNdb had no synopsis. So the book has a synopsis only
+    if it has an ISBN and that file exists with content.
+    '9780000000002' -> 'synopses/9780000000002.txt'
+    """
+    if not isbn13:
+        return None
+    file = synopses_path / f"{isbn13}.txt"
+    if not file.is_file() or file.stat().st_size == 0:
+        return None
+    return f"{SYNOPSES_FOLDER}/{isbn13}.txt"
+
+
 def open_read_only(db_path: str | Path) -> sqlite3.Connection:
     """Open the database so that any attempt to write fails."""
     # mode=ro needs the path as a file: URI; as_uri() also encodes spaces.
@@ -67,7 +86,9 @@ def open_read_only(db_path: str | Path) -> sqlite3.Connection:
     return sqlite3.connect(uri, uri=True)
 
 
-def read_books(connection: sqlite3.Connection) -> list[dict[str, Any]]:
+def read_books(
+    connection: sqlite3.Connection, synopses_path: Path
+) -> list[dict[str, Any]]:
     """Return all books as a list of dicts, in shelf order."""
     # Tags live in their own tables (a book has zero to many), so they are
     # read separately and attached per book.
@@ -117,6 +138,7 @@ def read_books(connection: sqlite3.Connection) -> list[dict[str, Any]]:
                 # Sorted by name, ignoring upper/lower case.
                 "tags": sorted(tags_by_book.get(book_id, []), key=str.casefold),
                 "cover_file": cover_file_from_ref(cover_ref),
+                "synopsis_file": synopsis_file_for(isbn13, synopses_path),
                 # Values as they are in the database, defaults included: the app
                 # decides which of them the book page shows.
                 "book_note": book_note,
@@ -131,14 +153,14 @@ def read_books(connection: sqlite3.Connection) -> list[dict[str, Any]]:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 3:
-        print("Usage: export_books.py DB BOOKS", file=sys.stderr)
+    if len(argv) != 4:
+        print("Usage: export_books.py DB BOOKS SYNOPSES", file=sys.stderr)
         return 2
-    db_path, books_path = Path(argv[1]), Path(argv[2])
+    db_path, books_path, synopses_path = Path(argv[1]), Path(argv[2]), Path(argv[3])
 
     # closing(): "with connection" alone would not close it, only end a transaction.
     with closing(open_read_only(db_path)) as connection:
-        books = read_books(connection)
+        books = read_books(connection, synopses_path)
 
     books_path.parent.mkdir(parents=True, exist_ok=True)
     # ensure_ascii=False keeps umlauts readable; indent makes the file easy to inspect.

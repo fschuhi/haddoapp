@@ -24,6 +24,7 @@ from export_books import (  # noqa: E402
     main,
     open_read_only,
     read_books,
+    synopsis_file_for,
 )
 
 # Three invented books, inserted in book_id order but shelved differently:
@@ -71,9 +72,20 @@ def library_path(tmp_path):
 
 
 @pytest.fixture
-def books(library_path):
+def synopses_path(tmp_path):
+    """A synopses folder with a synopsis for book 1 only."""
+    path = tmp_path / "synopses"
+    path.mkdir()
+    (path / "9780000000002.txt").write_text(
+        "<p>Ein Buch über Bücher.</p>", encoding="utf-8"
+    )
+    return path
+
+
+@pytest.fixture
+def books(library_path, synopses_path):
     with closing(open_read_only(library_path)) as connection:
-        return read_books(connection)
+        return read_books(connection, synopses_path)
 
 
 def book_with_id(books, book_id):
@@ -96,6 +108,21 @@ def test_cover_file_from_own_photo_keeps_spaces():
 def test_cover_file_without_cover_ref():
     assert cover_file_from_ref(None) is None
     assert cover_file_from_ref("") is None
+
+
+# --- synopsis_file_for -----------------------------------------------------
+
+
+def test_synopsis_file_only_for_a_synopsis_with_content(tmp_path):
+    (tmp_path / "9780000000002.txt").write_text("Text", encoding="utf-8")
+    (tmp_path / "9780000000019.txt").write_text("", encoding="utf-8")
+
+    assert synopsis_file_for("9780000000002", tmp_path) == "synopses/9780000000002.txt"
+    assert (
+        synopsis_file_for("9780000000019", tmp_path) is None
+    )  # empty: ISBNdb had none
+    assert synopsis_file_for("9780000000026", tmp_path) is None  # no file
+    assert synopsis_file_for(None, tmp_path) is None  # no ISBN
 
 
 # --- read_books ------------------------------------------------------------
@@ -122,6 +149,7 @@ def test_book_with_all_fields(books):
         "position": 2.0,
         "tags": ["Mathematik", "Physik"],
         "cover_file": "covers/1234567890.jpg",
+        "synopsis_file": "synopses/9780000000002.txt",
         "book_note": "annotated",
         "book_status": "ready",
         "revision_source": "isbndb",
@@ -159,10 +187,11 @@ def test_database_cannot_be_changed(library_path):
 # --- main ------------------------------------------------------------------
 
 
-def test_main_writes_readable_json(library_path, books, tmp_path):
+def test_main_writes_readable_json(library_path, synopses_path, books, tmp_path):
     books_path = tmp_path / "public" / "books.json"
 
-    assert main(["export_books.py", str(library_path), str(books_path)]) == 0
+    argv = ["export_books.py", str(library_path), str(books_path), str(synopses_path)]
+    assert main(argv) == 0
 
     text = books_path.read_text(encoding="utf-8")
     assert json.loads(text) == books

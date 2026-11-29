@@ -70,6 +70,7 @@ flowchart TB
         pub --> bj1["books.json"]
         pub --> c1["covers: symlink to the haddolib covers folder"]
         pub --> p1["photos: symlink to the haddolib photos folder"]
+        pub --> s1["synopses: symlink to the haddolib synopses folder"]
     end
     subgraph nas ["NAS: home network (make deploy)"]
         nginx["nginx in the Docker container haddoapp, port 8080"] --> app["docker/haddoapp/"]
@@ -119,6 +120,7 @@ A list with one object per book, in shelf order (`room`, `space_label`, `bin_lab
 | `position`         | number or null  | order within the box                                                                                    |
 | `tags`             | list of strings | sorted by name, ignoring upper/lower case; empty if no tags                                             |
 | `cover_file`       | string or null  | path of the cover image, relative to the app (see below)                                                |
+| `synopsis_file`    | string or null  | path of the synopsis, relative to the app, e.g. `synopses/9780000000002.txt`; null if the book has none |
 | `book_note`        | string or null  | free note on the book                                                                                   |
 | `book_status`      | string or null  | workflow state of the book, e.g. `ready`                                                                |
 | `revision_source`  | string or null  | source of the newest revision, e.g. `isbndb`, `manual`                                                  |
@@ -186,7 +188,7 @@ Private, all ignored by git:
 
 - `data/haddolib-copy.db`: the copy of the `haddolib` database that `make export` reads
 - `public/books.json`: the export the app loads
-- `public/covers`, `public/photos`: symlinks to the image folders of `haddolib` on the Mac
+- `public/covers`, `public/photos`, `public/synopses`: symlinks to these folders of `haddolib` on the Mac
 
 Committed: `docs/schema.sql`, the table structure only.
 
@@ -204,6 +206,7 @@ make setup-python   # .venv with pytest
 mkdir -p public
 ln -s ~/Projects/haddolib/data/covers public/covers
 ln -s ~/Projects/haddolib/data/photos public/photos
+ln -s ~/Projects/haddolib/data/synopses public/synopses
 ```
 
 First-time setup on the NAS, in the shared folder `docker`:
@@ -229,9 +232,9 @@ A container's settings cannot be changed later. To change them, delete the conta
 Updating the data:
 
 1. With Excel closed, copy the live `haddolib` database to `data/haddolib-copy.db`.
-2. `make export` writes `public/books.json`.
+2. `make export` writes `public/books.json`. A book gets a `synopsis_file` if `public/synopses` holds a non-empty `<isbn13>.txt` for it.
 3. If the database structure changed: `make schema` refreshes `docs/schema.sql`.
-4. With `docker` open in the Finder: `make deploy` builds the app and copies it with `books.json` to the NAS (`NAS_APP=...` for another folder). Then swipe haddoapp away in the iPhone's app switcher and open it again; in Safari, pull the page down instead. Without the swipe, iOS often just brings back the paused app with the old page.
+4. With `docker` open in the Finder: `make deploy` builds the app and copies it with `books.json` to the NAS (`NAS_APP=...` for another folder). If haddolib has new covers, photos or synopses, copy them to the NAS first with `rsync -rt`, as in the first-time setup. Then swipe haddoapp away in the iPhone's app switcher and open it again; in Safari, pull the page down instead. Without the swipe, iOS often just brings back the paused app with the old page.
 
 Day to day:
 

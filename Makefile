@@ -20,12 +20,15 @@ PYTHON_SETUP_STAMP = $(VENV_DIR)/.setup_stamp
 #         Private data: data/ must be in .gitignore.
 # BOOKS:  the exported extract the app loads. Also private: in .gitignore.
 # SCHEMA: the table structure only, no books. Safe to commit.
+# SYNOPSES: the synopses folder the app serves (on the Mac a symlink to haddolib's).
+#         make export only looks into it, to know which books have a synopsis.
 # NAS_APP: the app folder on the NAS, as the Mac sees it while the shared
 #         folder docker is open in the Finder. make deploy copies into it.
 # Override any of them on the command line, e.g.  make export DB=~/Desktop/haddolib-copy.db
 DB ?= data/haddolib-copy.db
 BOOKS ?= public/books.json
 SCHEMA ?= docs/schema.sql
+SYNOPSES ?= public/synopses
 NAS_APP ?= /Volumes/docker/haddoapp
 
 # --- Tree (folders not shown in the project tree) ---
@@ -92,8 +95,9 @@ test-watch: $(SETUP_STAMP) ## Run the JavaScript tests in watch mode
 # --- Data ---
 export: $(PYTHON_SETUP_STAMP) ## Export books.json from the database copy (DB=...)
 	@test -f "$(DB)" || { echo "No database copy at $(DB) - copy it there, or pass DB=..."; exit 1; }
+	@test -d "$(SYNOPSES)" || { echo "No synopses folder at $(SYNOPSES) - create the symlink (README), or pass SYNOPSES=..."; exit 1; }
 	@echo "--- Exporting $(DB) -> $(BOOKS) ---"
-	$(VENV_PYTHON) scripts/export_books.py "$(DB)" "$(BOOKS)"
+	$(VENV_PYTHON) scripts/export_books.py "$(DB)" "$(BOOKS)" "$(SYNOPSES)"
 
 schema: ## Write the table structure of the database copy to docs/schema.sql
 	@test -f "$(DB)" || { echo "No database copy at $(DB) - copy it there, or pass DB=..."; exit 1; }
