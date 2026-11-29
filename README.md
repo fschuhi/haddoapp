@@ -40,7 +40,7 @@ haddoapp shows the books catalogued in `haddolib` as a grid of covers in shelf o
   - the tags in bold, if any
 - Above the grid, a filter field: every typed word must appear in the title, the authors or a tag, also inside a longer word ("physik" finds "Astrophysik"); upper and lower case are ignored. The heading shows how many books match. The field scrolls away with the heading.
 - Covers are loaded lazily: the browser only fetches those near the visible part of the page.
-- Tap a book to open its book page, over the grid: the cover at the top, fitted into 60% of the screen height, then one row for each entry of `ROW_DEFINITIONS` in `src/bookPageRows.js`, each with a German caption. Empty rows are left out, so a book with little information shows few rows. The row "Ort" spells out room, rack, box and position as they are in the database, e.g. `Magazin, rack 01, box 03 (7)`; a book without a room shows it in red, as `room missing! rack 01, box 03 (7)`. Swipe right or tap "Schließen" to close it; the grid is back where it was.
+- Tap a book to open its book page, over the grid: the cover at the top, fitted into 60% of the screen height, then one row for each entry of `ROW_DEFINITIONS` in `src/bookPageRows.js`: Titel, Autoren, Verlag (`publisher, date_published`), Seiten, Einband, Sprache, ISBN, Ort, Tags, Notiz (`book_note`), then the workflow fields `book_status`, `revision_source`, `revision_comment`, `cover_source` and `cover_status`, with the field name as caption. A workflow field shows only when its value is not one of its usual values in `DEFAULT_VALUES` (e.g. `cover_status` other than `beautiful`). Empty rows are left out, so a book with little information shows few rows. The row "Ort" spells out room, rack, box and position as they are in the database, e.g. `Magazin, rack 01, box 03 (7)`; a book without a room shows it in red, as `room missing! rack 01, box 03 (7)`. Swipe right or tap "Schließen" to close it; the grid is back where it was.
 - The page does not sway sideways: the grid scrolls straight up and down.
 - The position is a hint, not a fact: books get put back into their box in a different order.
 
@@ -76,6 +76,8 @@ flowchart TB
         app --> bj2["index.html, assets/, books.json"]
         nginx --> c2["covers: read-only mount of docker/haddolib/covers"]
         nginx --> p2["photos: read-only mount of docker/haddolib/photos"]
+        nginx --> s2["synopses: read-only mount of docker/haddolib/synopses"]
+        nginx --> conf["its config: read-only mount of docker/haddoapp-nginx (nas/default.conf)"]
     end
 ```
 
@@ -206,18 +208,21 @@ ln -s ~/Projects/haddolib/data/photos public/photos
 
 First-time setup on the NAS, in the shared folder `docker`:
 
-- `haddolib/covers/` and `haddolib/photos/`: copies of the image folders of `haddolib`, made from the Mac with `rsync -rt`, e.g. `rsync -rt ~/Projects/haddolib/data/covers/ /Volumes/docker/haddolib/covers/`. During big copies, no Finder window may be open on the destination folder.
-- `haddoapp/`, with two empty folders `covers` and `photos` in it. The container shows the image folders there, and it cannot create these two folders itself, because it may only read `haddoapp/`.
+- `haddolib/covers/`, `haddolib/photos/` and `haddolib/synopses/`: copies of these folders of `haddolib`, made from the Mac with `rsync -rt`, e.g. `rsync -rt ~/Projects/haddolib/data/covers/ /Volumes/docker/haddolib/covers/`. During big copies, no Finder window may be open on the destination folder.
+- `haddoapp/`, with three empty folders `covers`, `photos` and `synopses` in it. The container shows the `haddolib` folders there, and it cannot create these folders itself, because it may only read `haddoapp/`.
+- `haddoapp-nginx/`, with a copy of `nas/default.conf` from this repo, e.g. `cp nas/default.conf /Volumes/docker/haddoapp-nginx/`. It makes nginx send `Cache-Control: no-cache` for `index.html`, `books.json` and the synopses, so the iPhone asks the NAS each time whether they changed and picks up a deploy. nginx reads it when the container starts: after changing it, restart the container.
 - In Container Manager, a container from the image `nginx`:
   - name `haddoapp`, automatic restart on
   - port 8080 on the NAS -> port 80 in the container
-  - three mounts, all read-only ("Schreibgeschützt"):
+  - five mounts, all read-only ("Schreibgeschützt"):
 
-| NAS folder               | Path in the container          |
-| ------------------------ | ------------------------------ |
-| `docker/haddoapp`        | `/usr/share/nginx/html`        |
-| `docker/haddolib/covers` | `/usr/share/nginx/html/covers` |
-| `docker/haddolib/photos` | `/usr/share/nginx/html/photos` |
+| NAS folder                 | Path in the container            |
+| -------------------------- | -------------------------------- |
+| `docker/haddoapp`          | `/usr/share/nginx/html`          |
+| `docker/haddolib/covers`   | `/usr/share/nginx/html/covers`   |
+| `docker/haddolib/photos`   | `/usr/share/nginx/html/photos`   |
+| `docker/haddolib/synopses` | `/usr/share/nginx/html/synopses` |
+| `docker/haddoapp-nginx`    | `/etc/nginx/conf.d`              |
 
 A container's settings cannot be changed later. To change them, delete the container and create it again; nothing is lost, because the files live in the NAS folders.
 
@@ -226,7 +231,7 @@ Updating the data:
 1. With Excel closed, copy the live `haddolib` database to `data/haddolib-copy.db`.
 2. `make export` writes `public/books.json`.
 3. If the database structure changed: `make schema` refreshes `docs/schema.sql`.
-4. With `docker` open in the Finder: `make deploy` builds the app and copies it with `books.json` to the NAS (`NAS_APP=...` for another folder). Then pull the page down in Safari to reload it.
+4. With `docker` open in the Finder: `make deploy` builds the app and copies it with `books.json` to the NAS (`NAS_APP=...` for another folder). Then swipe haddoapp away in the iPhone's app switcher and open it again; in Safari, pull the page down instead. Without the swipe, iOS often just brings back the paused app with the old page.
 
 Day to day:
 

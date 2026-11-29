@@ -27,20 +27,18 @@ docs/schema.sql
 # from `haddolib`, has additional documentation
 docs/haddolib_default_schema.sql
 
-### --- Build & Python Configuration ---
+### --- Configuration ---
 .gitignore
 .gitattributes
 .husky/pre-commit
 .lintstagedrc
 .prettierrc
 Makefile
+nas/default.conf
 package.json
 #package-lock.json
 scripts/requirements.txt
 vite.config.js
-
-### --- Project-specific Configuration ---
-#TBA
 
 ### --- DevOps tools ---
 #tools/concat_files.py

@@ -8,22 +8,47 @@ const ueberBuecher = JSON.parse(`{
   "isbn13": "9780000000002",
   "title": "Über Bücher",
   "authors": "Erika Mustermann",
+  "publisher": "Musterverlag",
+  "date_published": "2020-09",
+  "pages": 312,
+  "binding": "Taschenbuch",
+  "language": "deu",
   "room": "Magazin",
   "space_label": "rack 02",
   "bin_label": "box 01",
   "position": 2.0,
   "tags": ["Mathematik", "Physik"],
-  "cover_file": "covers/1234567890.jpg"
+  "cover_file": "covers/1234567890.jpg",
+  "book_note": "annotated",
+  "book_status": "ready",
+  "revision_source": "isbndb",
+  "revision_comment": "bulk import",
+  "cover_source": "isbndb",
+  "cover_status": "beautiful"
 }`)
 
 describe('bookPageRows', () => {
   test('a full book: location spelled out, tags joined with ", "', () => {
+    // the workflow fields have their default values, so they get no row
     expect(bookPageRows(ueberBuecher)).toEqual([
       { caption: 'Titel', value: 'Über Bücher' },
       { caption: 'Autoren', value: 'Erika Mustermann' },
+      { caption: 'Verlag', value: 'Musterverlag, 2020-09' },
+      { caption: 'Seiten', value: '312' },
+      { caption: 'Einband', value: 'Taschenbuch' },
+      { caption: 'Sprache', value: 'deu' },
       { caption: 'ISBN', value: '9780000000002' },
       { caption: 'Ort', value: 'Magazin, rack 02, box 01 (2)' },
       { caption: 'Tags', value: 'Mathematik, Physik' },
+      { caption: 'Notiz', value: 'annotated' },
+    ])
+  })
+
+  test('workflow fields show only when they are not at their default value', () => {
+    const book = { ...ueberBuecher, cover_source: 'own_photo', cover_status: 'unreviewed' }
+    expect(bookPageRows(book).slice(-2)).toEqual([
+      { caption: 'cover_source', value: 'own_photo' },
+      { caption: 'cover_status', value: 'unreviewed' },
     ])
   })
 
