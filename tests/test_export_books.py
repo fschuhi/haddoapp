@@ -27,7 +27,7 @@ from export_books import (  # noqa: E402
 )
 
 # Three invented books, inserted in book_id order but shelved differently:
-#   book 1: ISBNdb cover, two tags, rack 02 / box 01 / position 2
+#   book 1: every field filled, ISBNdb cover, two tags, rack 02 / box 01 / position 2
 #   book 2: own photo as cover, no ISBN, no tags, rack 01 / box 02 / position 1
 #   book 3: freshly scanned: no revision, no cover, rack 01 / box 01 / position 1
 INVENTED_BOOKS_SQL = """
@@ -36,13 +36,20 @@ INSERT INTO book (book_id, isbn13, room, space_label, bin_label, position, creat
     (2, NULL,            'Magazin', 'rack 01', 'box 02', 1.0, '2026-01-01'),
     (3, '9780000000019', 'Magazin', 'rack 01', 'box 01', 1.0, '2026-01-01');
 
+UPDATE book SET book_note = 'annotated', book_status = 'ready' WHERE book_id = 1;
+
 INSERT INTO book_revision (book_id, source, created_at, title, authors) VALUES
     (1, 'isbndb', '2026-01-02', 'Über Bücher', 'Erika Mustermann'),
     (2, 'manual', '2026-01-02', 'Ein Buch ohne ISBN', 'Max Mustermann');
 
-INSERT INTO cover (cover_id, book_id, cover_ref, cover_source, created_at) VALUES
-    (10, 1, 'https://images.isbndb.com/covers/1234567890.jpg', 'isbndb', '2026-01-02'),
-    (20, 2, 'rack_01 2026-02-16 21.29.43.jpg', 'own_photo', '2026-01-02');
+UPDATE book_revision
+SET publisher = 'Musterverlag', date_published = '2020-09', pages = 312,
+    binding = 'Taschenbuch', language = 'deu', revision_comment = 'bulk import'
+WHERE book_id = 1;
+
+INSERT INTO cover (cover_id, book_id, cover_ref, cover_source, cover_status, created_at) VALUES
+    (10, 1, 'https://images.isbndb.com/covers/1234567890.jpg', 'isbndb', 'beautiful', '2026-01-02'),
+    (20, 2, 'rack_01 2026-02-16 21.29.43.jpg', 'own_photo', 'beautiful', '2026-01-02');
 
 UPDATE book SET preferred_cover_id = 10 WHERE book_id = 1;
 UPDATE book SET preferred_cover_id = 20 WHERE book_id = 2;
@@ -104,12 +111,23 @@ def test_book_with_all_fields(books):
         "isbn13": "9780000000002",
         "title": "Über Bücher",
         "authors": "Erika Mustermann",
+        "publisher": "Musterverlag",
+        "date_published": "2020-09",
+        "pages": 312,
+        "binding": "Taschenbuch",
+        "language": "deu",
         "room": "Magazin",
         "space_label": "rack 02",
         "bin_label": "box 01",
         "position": 2.0,
         "tags": ["Mathematik", "Physik"],
         "cover_file": "covers/1234567890.jpg",
+        "book_note": "annotated",
+        "book_status": "ready",
+        "revision_source": "isbndb",
+        "revision_comment": "bulk import",
+        "cover_source": "isbndb",
+        "cover_status": "beautiful",
     }
 
 

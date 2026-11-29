@@ -100,18 +100,31 @@ flowchart LR
 
 A list with one object per book, in shelf order (`room`, `space_label`, `bin_label`, `position`, then `book_id`). Written by `scripts/export_books.py` from the view `book_current` and the tables `book_tag` and `tag`.
 
-| Field         | Type            | Content                                                     |
-| ------------- | --------------- | ----------------------------------------------------------- |
-| `book_id`     | number          | identity of the book in `haddolib`                          |
-| `isbn13`      | string or null  | ISBN-13, if known                                           |
-| `title`       | string or null  | from the newest revision; null if the book has none         |
-| `authors`     | string or null  | comma-separated, from the newest revision                   |
-| `room`        | string or null  | e.g. `Magazin`                                              |
-| `space_label` | string or null  | e.g. `rack 01`                                              |
-| `bin_label`   | string or null  | e.g. `box 01`                                               |
-| `position`    | number or null  | order within the box                                        |
-| `tags`        | list of strings | sorted by name, ignoring upper/lower case; empty if no tags |
-| `cover_file`  | string or null  | path of the cover image, relative to the app (see below)    |
+| Field              | Type            | Content                                                                                                 |
+| ------------------ | --------------- | ------------------------------------------------------------------------------------------------------- |
+| `book_id`          | number          | identity of the book in `haddolib`                                                                      |
+| `isbn13`           | string or null  | ISBN-13, if known                                                                                       |
+| `title`            | string or null  | from the newest revision; null if the book has none                                                     |
+| `authors`          | string or null  | from the newest revision, as stored: older entries comma-separated, newer ones as `Author 1 / Author 2` |
+| `publisher`        | string or null  | from the newest revision                                                                                |
+| `date_published`   | string or null  | from the newest revision, in mixed forms, e.g. `2020-09` or `2025`                                      |
+| `pages`            | number or null  | from the newest revision                                                                                |
+| `binding`          | string or null  | from the newest revision                                                                                |
+| `language`         | string or null  | from the newest revision; older entries two letters (`de`), newer ones three (`deu`)                    |
+| `room`             | string or null  | e.g. `Magazin`                                                                                          |
+| `space_label`      | string or null  | e.g. `rack 01`                                                                                          |
+| `bin_label`        | string or null  | e.g. `box 01`                                                                                           |
+| `position`         | number or null  | order within the box                                                                                    |
+| `tags`             | list of strings | sorted by name, ignoring upper/lower case; empty if no tags                                             |
+| `cover_file`       | string or null  | path of the cover image, relative to the app (see below)                                                |
+| `book_note`        | string or null  | free note on the book                                                                                   |
+| `book_status`      | string or null  | workflow state of the book, e.g. `ready`                                                                |
+| `revision_source`  | string or null  | source of the newest revision, e.g. `isbndb`, `manual`                                                  |
+| `revision_comment` | string or null  | why the newest revision exists, e.g. `bulk import`                                                      |
+| `cover_source`     | string or null  | source of the preferred cover, e.g. `isbndb`, `own_photo`; null if the book has no cover                |
+| `cover_status`     | string or null  | workflow state of the preferred cover, e.g. `beautiful`; null if the book has no cover                  |
+
+The workflow fields (`book_status` to `cover_status`) come with their default values; the app decides which values the book page shows.
 
 `cover_file` is made from `cover_ref` of the preferred cover:
 
@@ -127,12 +140,23 @@ An invented example:
   "isbn13": "9780000000002",
   "title": "Über Bücher",
   "authors": "Erika Mustermann",
+  "publisher": "Musterverlag",
+  "date_published": "2020-09",
+  "pages": 312,
+  "binding": "Taschenbuch",
+  "language": "deu",
   "room": "Magazin",
   "space_label": "rack 02",
   "bin_label": "box 01",
   "position": 2.0,
   "tags": ["Mathematik", "Physik"],
-  "cover_file": "covers/1234567890.jpg"
+  "cover_file": "covers/1234567890.jpg",
+  "book_note": "annotated",
+  "book_status": "ready",
+  "revision_source": "isbndb",
+  "revision_comment": "bulk import",
+  "cover_source": "isbndb",
+  "cover_status": "beautiful"
 }
 ```
 

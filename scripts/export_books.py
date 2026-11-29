@@ -25,8 +25,11 @@ PHOTOS_FOLDER = "photos"
 # so two books with the same position still come out in a stable order.
 BOOKS_QUERY = """
     SELECT book_id, isbn13, title, authors,
+           publisher, date_published, pages, binding, language,
            room, space_label, bin_label, position,
-           cover_ref
+           cover_ref,
+           book_note, book_status, revision_source, revision_comment,
+           cover_source, cover_status
     FROM book_current
     ORDER BY room, space_label, bin_label, position, book_id
 """
@@ -79,11 +82,22 @@ def read_books(connection: sqlite3.Connection) -> list[dict[str, Any]]:
             isbn13,
             title,
             authors,
+            publisher,
+            date_published,
+            pages,
+            binding,
+            language,
             room,
             space_label,
             bin_label,
             position,
             cover_ref,
+            book_note,
+            book_status,
+            revision_source,
+            revision_comment,
+            cover_source,
+            cover_status,
         ) = row
         books.append(
             {
@@ -91,6 +105,11 @@ def read_books(connection: sqlite3.Connection) -> list[dict[str, Any]]:
                 "isbn13": isbn13,
                 "title": title,
                 "authors": authors,
+                "publisher": publisher,
+                "date_published": date_published,
+                "pages": pages,
+                "binding": binding,
+                "language": language,
                 "room": room,
                 "space_label": space_label,
                 "bin_label": bin_label,
@@ -98,6 +117,14 @@ def read_books(connection: sqlite3.Connection) -> list[dict[str, Any]]:
                 # Sorted by name, ignoring upper/lower case.
                 "tags": sorted(tags_by_book.get(book_id, []), key=str.casefold),
                 "cover_file": cover_file_from_ref(cover_ref),
+                # Values as they are in the database, defaults included: the app
+                # decides which of them the book page shows.
+                "book_note": book_note,
+                "book_status": book_status,
+                "revision_source": revision_source,
+                "revision_comment": revision_comment,
+                "cover_source": cover_source,
+                "cover_status": cover_status,
             }
         )
     return books
