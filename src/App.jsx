@@ -76,11 +76,8 @@ export default function App() {
               <div className="cover no-cover" />
             )}
             <p className="title">{book.title}</p>
-            {/* As in the Excel bookshelf sheet: ISBN (if known) and location, then tags */}
-            <p className="details">
-              {book.isbn13 && <span className="isbn">{book.isbn13}</span>}
-              <span className="location">{formatLocation(book)}</span>
-            </p>
+            {/* The location on a line of its own, then the tags. No ISBN: it is on the book page. */}
+            <p className="location">{formatLocation(book)}</p>
             {book.tags.length > 0 && <p className="tags">{book.tags.join(', ')}</p>}
           </li>
         ))}

@@ -17,11 +17,15 @@ describe('formatLocation', () => {
     expect(formatLocation({ space_label: 'rack 03', bin_label: null, position: 3 })).toBe(
       '03 / - (3)'
     )
-    expect(formatLocation({ space_label: null, bin_label: null, position: null })).toBe('- / - (-)')
+    expect(formatLocation({ space_label: null, bin_label: null, position: null })).toBe('-')
   })
 
-  test('keeps a label without digits unchanged', () => {
-    const book = { space_label: 'cupboard A', bin_label: null, position: 3 }
-    expect(formatLocation(book)).toBe('cupboard A / - (3)')
+  test('a non-standard label: the bin if there is one, else the space, with the position', () => {
+    const location = (space_label, bin_label, position) =>
+      formatLocation({ space_label, bin_label, position })
+    expect(location('rack 05', 'Schublade', 3)).toBe('Schublade (3)')
+    expect(location('Schrank 1', 'Fach 1', 4)).toBe('Fach 1 (4)')
+    expect(location('Tisch 1', null, 5)).toBe('Tisch 1 (5)')
+    expect(location('Tisch', null, null)).toBe('Tisch')
   })
 })

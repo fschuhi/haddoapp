@@ -33,8 +33,10 @@ haddoapp shows the books catalogued in `haddolib` as a grid of covers in shelf o
 - One grid with all books, in shelf order: room, rack, box, position. On the iPhone three covers per row, more on wider screens.
 - Below each cover:
   - the title, cut after two lines
-  - the ISBN in grey, if the database has one
-  - the location as `rack / box (position)`, e.g. `01 / 03 (7)`; a missing part shows as `-`
+  - the location, on a line of its own:
+    - for a rack (`rack 01`, with `box 03` or without a bin): the numbers as `rack / box (position)`, e.g. `01 / 03 (7)`; a missing part shows as `-`
+    - otherwise one label and the position: the bin if there is one, else the space, e.g. `Fach 1 (4)` or `Tisch (5)`. Non-standard labels are kept unique by hand.
+    - the room is not shown; the book page spells out the whole location
   - the tags in bold, if any
 - Above the grid, a filter field: every typed word must appear in the title, the authors or a tag, also inside a longer word ("physik" finds "Astrophysik"); upper and lower case are ignored. The heading shows how many books match. The field scrolls away with the heading.
 - Covers are loaded lazily: the browser only fetches those near the visible part of the page.

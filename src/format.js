@@ -3,17 +3,27 @@
 // Shown in place of a missing part, so "01 / - (3)" still reads as rack / box (position).
 const MISSING = '-'
 
-// "rack 01" -> "01", as in the Excel bookshelf sheet.
-// A label without digits ("cupboard A") is shown unchanged.
-export function shortLabel(label) {
-  if (label == null || label === '') return MISSING
-  const digits = label.match(/[0-9]+/)
-  return digits ? digits[0] : label
-}
+// The standard labels of the Magazin and the other rooms with racks: "rack 01", "box 03".
+// The number group is what the grid shows of them.
+const RACK_LABEL = /^rack ([0-9]+)$/
+const BOX_LABEL = /^box ([0-9]+)$/
 
-// The location line: "rack 01", "box 01", 17 -> "01 / 01 (17)".
+// The location line of the grid, short, because a column is narrow:
+// - a rack, with a box or without one: "rack 01", "box 03", 7 -> "01 / 03 (7)";
+//   a missing part shows as "-", e.g. "01 / - (7)"
+// - anything else: one label and the position, the bin if there is one, else the space:
+//   "Schrank 1", "Fach 1", 4 -> "Fach 1 (4)"; "Tisch", no bin, 5 -> "Tisch (5)".
+//   Non-standard labels are kept unique by hand, so one label is enough to find the book.
+// The room is never shown: it would not fit. The book page spells out everything.
 // The position is only a hint: books get put back in a different order.
 export function formatLocation(book) {
-  const position = book.position == null ? MISSING : String(book.position)
-  return `${shortLabel(book.space_label)} / ${shortLabel(book.bin_label)} (${position})`
+  const rack = book.space_label?.match(RACK_LABEL)
+  const box = book.bin_label?.match(BOX_LABEL)
+  const hasBin = book.bin_label != null && book.bin_label !== ''
+  if (rack && (box || !hasBin)) {
+    const position = book.position == null ? MISSING : String(book.position)
+    return `${rack[1]} / ${box ? box[1] : MISSING} (${position})`
+  }
+  const label = (hasBin ? book.bin_label : book.space_label) || MISSING
+  return book.position == null ? label : `${label} (${book.position})`
 }
