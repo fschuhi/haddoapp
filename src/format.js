@@ -27,3 +27,19 @@ export function formatLocation(book) {
   const label = (hasBin ? book.bin_label : book.space_label) || MISSING
   return book.position == null ? label : `${label} (${book.position})`
 }
+
+// The tags that occur in the synopses from ISBNdb (counted over all of them, November 2026).
+const SYNOPSIS_TAGS = ['p', 'br', 'b', 'i', 'em', 'ul', 'li']
+
+// A "<" that does not open or close one of these tags, e.g. in "<Erika Mustermann>" or "<<".
+const STRAY_LESS_THAN = new RegExp(`<(?!/?(?:${SYNOPSIS_TAGS.join('|')})\\s*/?>)`, 'gi')
+
+// A synopsis as HTML for the book page. Some synopses have a few of the tags above,
+// most have none and use line breaks between paragraphs instead.
+// - a "<" that is not part of one of the tags shows as "<"; otherwise the browser would
+//   take "<Erika Mustermann>" for an unknown tag and the name would disappear
+// - a line break becomes <br>; synopses with tags have no line breaks, so nothing doubles
+// Entities such as &quot; stay as they are: the browser turns them into their characters.
+export function synopsisHtml(text) {
+  return text.trim().replace(STRAY_LESS_THAN, '&lt;').replace(/\r?\n/g, '<br>')
+}

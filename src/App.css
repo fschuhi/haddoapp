@@ -140,3 +140,27 @@ h1 {
 .book-page-warning {
   color: #c00;
 }
+
+/* The synopsis below the rows, over the full width: in the value column it would be a
+   narrow strip on the iPhone. Its caption looks like the captions of the rows. */
+.book-page-synopsis {
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+}
+
+.book-page-synopsis h2 {
+  margin: 0 0 4px;
+  font-size: inherit;
+  font-weight: normal;
+  color: #888;
+}
+
+/* Paragraphs and lists from ISBNdb: less space than the browser gives them by default. */
+.book-page-synopsis p,
+.book-page-synopsis ul {
+  margin: 0 0 8px;
+}
+
+.book-page-synopsis ul {
+  padding-left: 20px;
+}

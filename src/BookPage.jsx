@@ -1,9 +1,10 @@
-import { Fragment, useRef } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { isSwipeRight } from './swipe.js'
 import { bookPageRows } from './bookPageRows.js'
+import { synopsisHtml } from './format.js'
 
 // The book page: one book over the whole screen, above the grid. The cover at the top,
-// then every field books.json has on the book (see bookPageRows.js), then the close button.
+// then the rows (see bookPageRows.js), the synopsis if the book has one, then the close button.
 // App draws it while a book is selected and gives it two props:
 // - book: the tapped book, an object from books.json
 // - onClose: called by the close button or a swipe to the right; App then removes the book page
@@ -11,6 +12,18 @@ export default function BookPage({ book, onClose }) {
   // Where the finger touched the screen, as { x, y }; null = no one-finger touch going on.
   // A ref, not state: remembering the point must not redraw the book page.
   const swipeStart = useRef(null)
+
+  // The text of the synopsis, loaded from book.synopsis_file when the book page opens;
+  // null while loading, and when the book has none or loading fails (then nothing shows).
+  // App removes the book page on closing, so each book starts with null again.
+  const [synopsis, setSynopsis] = useState(null)
+  useEffect(() => {
+    if (!book.synopsis_file) return
+    fetch(book.synopsis_file)
+      .then((response) => (response.ok ? response.text() : null))
+      .then(setSynopsis)
+      .catch(() => setSynopsis(null))
+  }, [book.synopsis_file])
 
   function handleTouchStart(event) {
     // Only one finger can swipe. With two fingers (pinch-zooming into the cover) nothing closes.
@@ -49,6 +62,15 @@ export default function BookPage({ book, onClose }) {
           </Fragment>
         ))}
       </dl>
+      {synopsis && (
+        <section className="book-page-synopsis">
+          <h2>Beschreibung</h2>
+          {/* dangerouslySetInnerHTML is React's way to put an HTML string into the page.
+              "Dangerous" because such a string could hold scripts; the synopses from
+              ISBNdb hold only a few simple tags (see synopsisHtml in format.js). */}
+          <div dangerouslySetInnerHTML={{ __html: synopsisHtml(synopsis) }} />
+        </section>
+      )}
       <button type="button" className="book-page-close" onClick={onClose}>
         Schließen
       </button>

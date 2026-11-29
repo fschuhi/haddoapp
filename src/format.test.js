@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { formatLocation } from './format.js'
+import { formatLocation, synopsisHtml } from './format.js'
 
 describe('formatLocation', () => {
   test('keeps only the digits of rack and box', () => {
@@ -27,5 +27,18 @@ describe('formatLocation', () => {
     expect(location('Schrank 1', 'Fach 1', 4)).toBe('Fach 1 (4)')
     expect(location('Tisch 1', null, 5)).toBe('Tisch 1 (5)')
     expect(location('Tisch', null, null)).toBe('Tisch')
+  })
+})
+
+describe('synopsisHtml', () => {
+  test('keeps the synopsis tags, shows any other "<", turns line breaks into <br>', () => {
+    expect(synopsisHtml('<p>Ein <b>Buch</b><br>über Bücher</p>')).toBe(
+      '<p>Ein <b>Buch</b><br>über Bücher</p>'
+    )
+    expect(synopsisHtml('Briefe an <Erika Mustermann>')).toBe('Briefe an &lt;Erika Mustermann>')
+    expect(synopsisHtml('<<Titel>>')).toBe('&lt;&lt;Titel>>')
+    expect(synopsisHtml('Erster Absatz.\nZweiter Absatz.\n')).toBe(
+      'Erster Absatz.<br>Zweiter Absatz.'
+    )
   })
 })
