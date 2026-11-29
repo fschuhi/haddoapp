@@ -9,6 +9,10 @@
 
 ---
 
+- **2026-11-29:** The synopses on the book page: about 1,400 books now come with their description from ISBNdb, formatted the way ISBNdb sends it, loaded only when the book page opens.
+- **2026-11-29:** A deploy now really reaches the iPhone: nginx tells Safari to ask for `index.html`, `books.json` and the synopses every time. Swipe the app away, open it, and the new version is there.
+- **2026-11-29:** The book page grew: Verlag, Seiten, Einband, Sprache and Notiz, and the workflow fields whenever one of them is out of the ordinary, e.g. a cover still `unreviewed`.
+- **2026-11-29:** The grid makes room: no ISBN any more, the location on a line of its own. Racks keep their short `01 / 03 (7)`; the Tisch in the Wohnzimmer and other places without racks show their own label.
 - **2026-11-24:** The book page: tap a book, and haddoapp shows everything it knows about it. A swipe to the right brings back the shelf, exactly where it was.
 - **2026-11-24:** No more sideways sway: the grid scrolls straight up and down, and a swipe on the book page no longer pushes it aside.
 - **2026-11-24:** The filter field: a few words, and the shelves narrow down to the books that have all of them in title, authors or tags. "physik" finds Astrophysik too.

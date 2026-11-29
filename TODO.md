@@ -18,27 +18,28 @@
 
 ## Browsing (roadmap step 3)
 
-- Filter by room, or show the room; so far "Magazin" is the only one.
+- Filter by room, working like the filter field does for title, authors and tags. Next up: the Wohnzimmer is the second room, with the books on its Tisch scanned on 2026-11-29 and waiting for their import into `haddolib`.
 - Sort with German rules, umlauts with their base letters. Tags are sorted by character code now, so "Ästhetik" comes after "Zoologie". Probably in the app with `Intl.Collator('de')`, together with sorting by title and author.
 - Filter controls that leave the screen to the covers: research and brainstorm patterns (field hidden above the top that a pull-down reveals, a bar that hides on scroll-down and comes back on scroll-up, a floating button that opens the filters, a see-through "glass" bar). _Needs investigation_
 
 ## Book details
 
-- More fields in `books.json`: publisher, year, pages and whatever else `book_current` has that is worth showing. Which fields, in which order on the book page, and whether some rows should combine fields, e.g. "Ort" with Regal, Fach and Position in one line, to make room for the new ones. _Needs investigation_
-- Synopses: one text file per book in a folder `synopses/`, next to `covers/` and `photos/`, easy to edit by hand; the app loads one when the book details open. No column in the database, no field in `books.json`. ISBNdb gives the synopsis only one book at a time, not in bulk (low priority; the 500+ books still to be catalogued come first). How the files are named (`book_id` or ISBN; not every book has an ISBN) and who writes them: _Needs investigation_
-- A free-text field per book, for both of us: anything worth knowing about the book. A new field; not `book_note`, which belongs to the Excel workflow. First from the Excel workbench to the app, later also from the app back to the database. Name and architecture: _Needs investigation_
+- The order of the rows on the book page, and where the synopsis goes (now below all rows): to be decided while using the app.
+- A free-text field per book, for both of us: anything worth knowing about the book. First from the Excel workbench to the app, later also from the app back to the database. Whether this is `book_note` (on the book page as "Notiz" since 2026-11-29) or a new field, and the architecture: _Needs investigation_
 
 ## Display
 
 - Revisit the grey 2:3 frames around the covers (low priority): rows line up nicely, but oddly shaped books are memorable exactly because they are odd.
-- Books without an ISBN: show the photo file name in its place, as the Excel sheet does; it helps when maintaining the catalogue (low priority).
 - A cover file missing on disk shows the browser's broken-image icon. How many are missing, and should the empty frame show instead? _Needs investigation_
 
 ## Covers (`haddolib` or haddoapp?)
 
 - ISBNdb covers are often missing or wrong. Own photos stand in for some of them, but their quality is poor; better covers from other sources should replace them one by one. The file names of own photos contain the rack number, which can change. Where do sourcing and naming of covers belong, in `haddolib` or in haddoapp? _Needs investigation_
+- Naming of covers: "covers" come from ISBNdb, "photos" are mostly own photos of the cover, but more and more images from other providers. Both end up in `cover_file`, "cover" names two things, and "photo" no longer means what it says. Needs a refactoring; no solution yet. _Needs investigation_
 - In the Excel sheet, a book whose cover is not a URL shows its photo name instead of the ISBN. That rule breaks once ISBNs come from sources other than ISBNdb (a `haddolib` matter).
 
 ## Done this session
 
-- ~~Tap a cover to see everything `books.json` has on the book~~ -- the book page (`src/BookPage.jsx`): tap a book, see the cover and every non-empty field with a German caption (`src/bookPageRows.js`); swipe right or "Schließen" to close.
+- ~~More fields in `books.json`~~ -- publisher, date, pages, binding, language, `book_note` and the workflow fields are exported as they are; `ROW_DEFINITIONS` in `src/bookPageRows.js` decides what the book page shows, with "Ort" spelled out and `DEFAULT_VALUES` hiding the usual workflow values. The grid shows no ISBN any more and a shorter location (`formatLocation` in `src/format.js`).
+- ~~Synopses~~ -- `haddolib` writes `data/synopses/<isbn13>.txt`; `make export` sets `synopsis_file` for each non-empty one, and the book page loads it and shows it as HTML (`synopsisHtml`). On the NAS, nginx sends `Cache-Control: no-cache` for `index.html`, `books.json` and the synopses (`nas/default.conf`).
+- ~~Books without an ISBN: show the photo file name in its place~~ -- no longer applies: the grid shows no ISBN since 2026-11-29.
