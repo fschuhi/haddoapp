@@ -21,8 +21,12 @@ export default function App() {
 
   // Load books.json once, when the page opens. Loading it at runtime (instead
   // of building it into the app) means an update is just a new books.json.
+  // cache: 'no-cache' makes the browser ask the server whether books.json has
+  // changed (cheap when it has not). Without it, nginx's plain Last-Modified and
+  // ETag headers let Safari reuse a stored copy, and the home-screen app kept
+  // showing old data after a deploy.
   useEffect(() => {
-    fetch(BOOKS_URL)
+    fetch(BOOKS_URL, { cache: 'no-cache' })
       .then((response) => {
         if (!response.ok) throw new Error(`${BOOKS_URL}: ${response.status}`)
         return response.json()
