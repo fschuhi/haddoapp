@@ -53,7 +53,7 @@ haddoapp shows the books catalogued in `haddolib` as a grid of covers in shelf o
 ```mermaid
 flowchart LR
     live[("haddolib database (live)")] -- "manual copy" --> copy[("data/haddolib-copy.db")]
-    copy -- "make export (scripts/export_books.py)" --> json["public/books.json"]
+    copy -- "make export-books in haddolib" --> json["public/books.json"]
     json -- "loaded when the page opens" --> app["React app (src/App.jsx)"]
     images["cover images: covers/ and photos/"] -- "one img per book" --> app
 ```
@@ -101,83 +101,20 @@ flowchart LR
 
 ### `books.json`
 
-A list with one object per book, in shelf order (`room`, `space_label`, `bin_label`, `position`, then `book_id`). Written by `scripts/export_books.py` from the view `book_current` and the tables `book_tag` and `tag`.
-
-| Field              | Type            | Content                                                                                                 |
-| ------------------ | --------------- | ------------------------------------------------------------------------------------------------------- |
-| `book_id`          | number          | identity of the book in `haddolib`                                                                      |
-| `isbn13`           | string or null  | ISBN-13, if known                                                                                       |
-| `title`            | string or null  | from the newest revision; null if the book has none                                                     |
-| `authors`          | string or null  | from the newest revision, as stored: older entries comma-separated, newer ones as `Author 1 / Author 2` |
-| `publisher`        | string or null  | from the newest revision                                                                                |
-| `date_published`   | string or null  | from the newest revision, in mixed forms, e.g. `2020-09` or `2025`                                      |
-| `pages`            | number or null  | from the newest revision                                                                                |
-| `binding`          | string or null  | from the newest revision                                                                                |
-| `language`         | string or null  | from the newest revision; older entries two letters (`de`), newer ones three (`deu`)                    |
-| `room`             | string or null  | e.g. `Magazin`                                                                                          |
-| `space_label`      | string or null  | e.g. `rack 01`                                                                                          |
-| `bin_label`        | string or null  | e.g. `box 01`                                                                                           |
-| `position`         | number or null  | order within the box                                                                                    |
-| `tags`             | list of strings | sorted by name, ignoring upper/lower case; empty if no tags                                             |
-| `cover_file`       | string or null  | path of the cover image, relative to the app (see below)                                                |
-| `synopsis_file`    | string or null  | path of the synopsis, relative to the app, e.g. `synopses/9780000000002.txt`; null if the book has none |
-| `book_note`        | string or null  | free note on the book                                                                                   |
-| `book_status`      | string or null  | workflow state of the book, e.g. `ready`                                                                |
-| `revision_source`  | string or null  | source of the newest revision, e.g. `isbndb`, `manual`                                                  |
-| `revision_comment` | string or null  | why the newest revision exists, e.g. `bulk import`                                                      |
-| `cover_source`     | string or null  | source of the preferred cover, e.g. `isbndb`, `own_photo`; null if the book has no cover                |
-| `cover_status`     | string or null  | workflow state of the preferred cover, e.g. `beautiful`; null if the book has no cover                  |
-
-The workflow fields (`book_status` to `cover_status`) come with their default values; the app decides which values the book page shows.
-
-`cover_file` is made from `cover_ref` of the preferred cover:
-
-- a URL (from ISBNdb) -> `covers/` + the last part of the URL
-- anything else (an own photo) -> `photos/` + `cover_ref`, spaces unchanged; the app encodes them
-- no cover -> `null`
-
-An invented example:
-
-```json
-{
-  "book_id": 1,
-  "isbn13": "9780000000002",
-  "title": "Über Bücher",
-  "authors": "Erika Mustermann",
-  "publisher": "Musterverlag",
-  "date_published": "2020-09",
-  "pages": 312,
-  "binding": "Taschenbuch",
-  "language": "deu",
-  "room": "Magazin",
-  "space_label": "rack 02",
-  "bin_label": "box 01",
-  "position": 2.0,
-  "tags": ["Mathematik", "Physik"],
-  "cover_file": "covers/1234567890.jpg",
-  "book_note": "annotated",
-  "book_status": "ready",
-  "revision_source": "isbndb",
-  "revision_comment": "bulk import",
-  "cover_source": "isbndb",
-  "cover_status": "beautiful"
-}
-```
+A list with one object per book, in shelf order. `haddolib` writes it into `public/` (`make export-books` there). Its fields, the rule for `cover_file` and an invented example are in `haddolib`'s README, section 5.5: what `books.json` contains is `haddolib`'s promise to the app.
 
 ---
 
 ## Relation to sibling projects
 
-- **`haddolib`** (private): catalogues the books in a SQLite database, with an Excel frontend (PyXLL). It owns the database and the cover images. haddoapp reads a copy of the database, never the live one, and never writes.
-- The database structure is in `docs/schema.sql` (generated from the copy with `make schema`; it wins if the two schema files differ) and in `docs/haddolib_default_schema.sql` (from `haddolib`, with comments). The read layer is the view `book_current`, one row per book; tags are not in it, because a book has zero to many.
+- **`haddolib`**: catalogues the books in a SQLite database, with an Excel frontend (PyXLL). It owns the database and the cover images, and it writes `books.json` from a copy of the database, never the live one. haddoapp never reads the database itself and never writes.
 
 ---
 
 ## Testing strategy
 
-- `make test` runs both suites.
-- Python (pytest, in `tests/`): `make test-py`. The tests build a small invented library from `docs/schema.sql` in a temporary database.
-- JavaScript (Vitest): `make test-js`. Test files sit next to the code they test, as `*.test.js`.
+- `make test` runs the JavaScript tests (Vitest). Test files sit next to the code they test, as `*.test.js`.
+- The tests of what goes into `books.json` are in `haddolib` (`tests/test_app_books.py`).
 - The pre-commit hook (husky) runs Prettier on the staged files and then the JavaScript tests.
 
 ---
@@ -186,11 +123,9 @@ An invented example:
 
 Private, all ignored by git:
 
-- `data/haddolib-copy.db`: the copy of the `haddolib` database that `make export` reads
-- `public/books.json`: the export the app loads
+- `data/haddolib-copy.db`: the copy of the `haddolib` database that `make export-books` in `haddolib` reads
+- `public/books.json`: the export the app loads, written by `haddolib`
 - `public/covers`, `public/photos`, `public/synopses`: symlinks to these folders of `haddolib` on the Mac
-
-Committed: `docs/schema.sql`, the table structure only.
 
 The repo never holds the catalogue or any export of it. Tests and docs work with invented books.
 
@@ -202,7 +137,6 @@ First-time setup on the Mac:
 
 ```
 make setup          # npm packages
-make setup-python   # .venv with pytest
 mkdir -p public
 ln -s ~/Projects/haddolib/data/covers public/covers
 ln -s ~/Projects/haddolib/data/photos public/photos
@@ -232,9 +166,8 @@ A container's settings cannot be changed later. To change them, delete the conta
 Updating the data:
 
 1. With Excel closed, copy the live `haddolib` database to `data/haddolib-copy.db`.
-2. `make export` writes `public/books.json`. A book gets a `synopsis_file` if `public/synopses` holds a non-empty `<isbn13>.txt` for it.
-3. If the database structure changed: `make schema` refreshes `docs/schema.sql`.
-4. With `docker` open in the Finder: `make deploy` builds the app and copies it with `books.json` to the NAS (`NAS_APP=...` for another folder). If haddolib has new covers, photos or synopses, copy them to the NAS first with `rsync -rt`, as in the first-time setup. Then swipe haddoapp away in the iPhone's app switcher and open it again; in Safari, pull the page down instead. Without the swipe, iOS often just brings back the paused app with the old page.
+2. In `haddolib`: `make export-books` writes `public/books.json` here. A book gets a `synopsis_file` if `haddolib`'s `data/synopses/` holds a non-empty `<isbn13>.txt` for it.
+3. With `docker` open in the Finder: `make deploy` builds the app and copies it with `books.json` to the NAS (`NAS_APP=...` for another folder). If haddolib has new covers, photos or synopses, copy them to the NAS first with `rsync -rt`, as in the first-time setup. Then swipe haddoapp away in the iPhone's app switcher and open it again; in Safari, pull the page down instead. Without the swipe, iOS often just brings back the paused app with the old page.
 
 Day to day:
 

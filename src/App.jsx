@@ -5,7 +5,7 @@ import { matchesFilter } from './filter.js'
 import BookPage from './BookPage.jsx'
 
 // The app is read-only: everything it shows comes from books.json, which
-// `make export` writes into public/, next to the covers/ and photos/ folders.
+// `make export-books` in haddolib writes into public/, next to the covers/ and photos/ folders.
 // The address is relative, so the app finds it next to index.html wherever
 // it is served from (Mac or NAS).
 const BOOKS_URL = 'books.json'
