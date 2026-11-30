@@ -1,44 +1,30 @@
 # haddoapp - Makefile
 # Read-only book browser for the iPhone (React + Vite), fed by a books.json
-# that a small Python script exports from a COPY of the haddolib database.
-# Wraps npm commands for JavaScript and Python utilities.
+# that haddolib writes into public/ (make export-books there).
+# Wraps npm commands for JavaScript.
 
 # --- Node.js Variables ---
 NODE_MODULES = node_modules
 SETUP_STAMP = $(NODE_MODULES)/.setup_stamp
 
-# --- Python Variables (for utility scripts and their tests) ---
-# The venv's own python is called directly, so no activation is needed.
+# --- Python (only for the filesdump tool; the system Python, no venv) ---
 PYTHON ?= python3
-VENV_DIR = .venv
-VENV_PYTHON = $(VENV_DIR)/bin/python
-VENV_PIP = $(VENV_DIR)/bin/pip
-PYTHON_SETUP_STAMP = $(VENV_DIR)/.setup_stamp
 
 # --- Data Variables ---
-# DB:     the COPY of the haddolib database (never the live one in the VM).
-#         Private data: data/ must be in .gitignore.
-# BOOKS:  the exported extract the app loads. Also private: in .gitignore.
-# SCHEMA: the table structure only, no books. Safe to commit.
-# SYNOPSES: the synopses folder the app serves (on the Mac a symlink to haddolib's).
-#         make export only looks into it, to know which books have a synopsis.
+# BOOKS:  the extract the app loads, written by haddolib. Private: in .gitignore.
 # NAS_APP: the app folder on the NAS, as the Mac sees it while the shared
 #         folder docker is open in the Finder. make deploy copies into it.
-# Override any of them on the command line, e.g.  make export DB=~/Desktop/haddolib-copy.db
-DB ?= data/haddolib-copy.db
+# Override any of them on the command line, e.g.  make deploy NAS_APP=/Volumes/other/haddoapp
 BOOKS ?= public/books.json
-SCHEMA ?= docs/schema.sql
-SYNOPSES ?= public/synopses
 NAS_APP ?= /Volumes/docker/haddoapp
 
 # --- Tree (folders not shown in the project tree) ---
 TREE_IGNORE = node_modules|dist|build|.git|.idea|.vscode|.venv|__pycache__|.pytest_cache|tmp|data
 
 # --- Phony targets ---
-.PHONY: all setup setup-python
+.PHONY: all setup
 .PHONY: dev build
-.PHONY: test test-js test-py test-watch
-.PHONY: export schema
+.PHONY: test test-js test-watch
 .PHONY: deploy
 .PHONY: patch commit-hash
 .PHONY: showtree gentree filesdump filesdump-detailed
@@ -56,18 +42,6 @@ $(SETUP_STAMP): package.json
 
 setup: $(SETUP_STAMP) ## Install npm dependencies
 
-# --- Python Setup (for utility scripts and their tests) ---
-$(VENV_DIR)/bin/activate:
-	$(PYTHON) -m venv $(VENV_DIR)
-
-$(PYTHON_SETUP_STAMP): $(VENV_DIR)/bin/activate scripts/requirements.txt
-	@echo "--- Installing Python dependencies ---"
-	$(VENV_PIP) install -r scripts/requirements.txt
-	@echo "--- Python setup complete ---"
-	@touch $(PYTHON_SETUP_STAMP)
-
-setup-python: $(PYTHON_SETUP_STAMP) ## Create the Python venv and install scripts/requirements.txt
-
 # --- Development ---
 dev: $(SETUP_STAMP) ## Start the development server (Vite)
 	npm run dev
@@ -76,34 +50,14 @@ build: $(SETUP_STAMP) ## Build for production into dist/
 	npm run build
 
 # --- Testing ---
-# JavaScript tests (Vitest) live next to the code as *.test.js(x);
-# Python tests (pytest) live in tests/.
-test: test-js test-py ## Run all tests once (JavaScript and Python)
+# JavaScript tests (Vitest) live next to the code as *.test.js(x).
+test: test-js ## Run all tests once
 
 test-js: $(SETUP_STAMP) ## Run the JavaScript tests once (Vitest)
 	npm run test:run -- --passWithNoTests
 
-test-py: $(PYTHON_SETUP_STAMP) ## Run the Python tests (pytest, in tests/)
-	@test -d tests || { echo "No tests/ folder yet - nothing to run"; exit 0; }; \
-	$(VENV_PYTHON) -m pytest -q tests; rc=$$?; \
-	if [ $$rc -eq 5 ]; then echo "No Python tests yet"; exit 0; fi; \
-	exit $$rc
-
 test-watch: $(SETUP_STAMP) ## Run the JavaScript tests in watch mode
 	npm run test
-
-# --- Data ---
-export: $(PYTHON_SETUP_STAMP) ## Export books.json from the database copy (DB=...)
-	@test -f "$(DB)" || { echo "No database copy at $(DB) - copy it there, or pass DB=..."; exit 1; }
-	@test -d "$(SYNOPSES)" || { echo "No synopses folder at $(SYNOPSES) - create the symlink (README), or pass SYNOPSES=..."; exit 1; }
-	@echo "--- Exporting $(DB) -> $(BOOKS) ---"
-	$(VENV_PYTHON) scripts/export_books.py "$(DB)" "$(BOOKS)" "$(SYNOPSES)"
-
-schema: ## Write the table structure of the database copy to docs/schema.sql
-	@test -f "$(DB)" || { echo "No database copy at $(DB) - copy it there, or pass DB=..."; exit 1; }
-	@mkdir -p $(dir $(SCHEMA))
-	sqlite3 -readonly "$(DB)" .schema > $(SCHEMA)
-	@echo "Schema written to $(SCHEMA)"
 
 # --- Deploy ---
 # Copies the app (dist/) and books.json into the app folder on the NAS. rsync
@@ -112,7 +66,7 @@ schema: ## Write the table structure of the database copy to docs/schema.sql
 # stay in assets/, unused, because index.html only names the new ones.
 deploy: build ## Build, then copy the app and books.json to the NAS (NAS_APP=...)
 	@test -d "$(NAS_APP)" || { echo "NAS not connected: open docker in the Finder ($(NAS_APP) not found)"; exit 1; }
-	@test -f "$(BOOKS)" || { echo "No $(BOOKS) - run make export first"; exit 1; }
+	@test -f "$(BOOKS)" || { echo "No $(BOOKS) - run make export-books in haddolib first"; exit 1; }
 	@echo "--- Copying dist/ and $(BOOKS) -> $(NAS_APP) ---"
 	rsync -rt dist/ "$(NAS_APP)/"
 	rsync -rt "$(BOOKS)" "$(NAS_APP)/books.json"
@@ -155,11 +109,10 @@ filesdump-detailed: gentree ## Create a context dump for LLMs, with per-file siz
 	@echo "Filesdump created at tmp/filesdump.txt"
 
 # --- Cleanup ---
-# Leaves data/ (your database copy) alone; removes the exported books.json,
-# which `make export` recreates.
-clean: ## Remove node_modules, the venv, build artifacts, caches, tmp/ and books.json
+# Leaves data/ (the database copy that haddolib reads) alone; removes books.json,
+# which `make export-books` in haddolib recreates.
+clean: ## Remove node_modules, build artifacts, caches, tmp/ and books.json
 	rm -rf $(NODE_MODULES)
-	rm -rf $(VENV_DIR)
 	rm -rf dist build tmp .pytest_cache
 	rm -f $(BOOKS)
 	find . -name "__pycache__" -type d -prune -exec rm -rf {} + 2>/dev/null || true
@@ -174,9 +127,8 @@ help: ## Show this help message
 	@echo ""
 	@echo "Common workflows:"
 	@echo "  make commit-hash       - Start of a session: commit hash to the clipboard"
-	@echo "  make export            - Export books.json from data/haddolib-copy.db"
 	@echo "  make dev               - Start the app on the Mac"
 	@echo "  make deploy            - Build, then copy the app and books.json to the NAS"
 	@echo "  make test              - Run all tests once"
 	@echo "  make patch             - Apply the patches from a session"
-	@echo "  make schema            - Refresh docs/schema.sql from the database copy"
+	@echo "  (books.json comes from haddolib: make export-books there)"

@@ -19,14 +19,6 @@ GOALS.md
 TODO.md
 HISTORY.md
 
-### --- docs ---
-
-# automatically generated
-docs/schema.sql
-
-# from `haddolib`, has additional documentation
-docs/haddolib_default_schema.sql
-
 ### --- Configuration ---
 .gitignore
 .gitattributes
@@ -37,7 +29,6 @@ Makefile
 nas/default.conf
 package.json
 #package-lock.json
-scripts/requirements.txt
 vite.config.js
 
 ### --- DevOps tools ---
@@ -56,18 +47,12 @@ src/format.js
 src/main.jsx
 src/swipe.js
 
-### --- Python scripts ---
-scripts/export_books.py
-
 ### --- Tests and fixtures data ---
 ## src
 src/bookPageRows.test.js
 src/filter.test.js
 src/format.test.js
 src/swipe.test.js
-
-## scripts
-tests/test_export_books.py
 
 ### --- Data ---
 #data/haddolib-copy.db
