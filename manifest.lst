@@ -26,7 +26,6 @@ HISTORY.md
 .lintstagedrc
 .prettierrc
 Makefile
-nas/default.conf
 package.json
 #package-lock.json
 vite.config.js

@@ -78,7 +78,7 @@ flowchart TB
         nginx --> c2["covers: read-only mount of docker/haddolib/covers"]
         nginx --> p2["photos: read-only mount of docker/haddolib/photos"]
         nginx --> s2["synopses: read-only mount of docker/haddolib/synopses"]
-        nginx --> conf["its config: read-only mount of docker/haddoapp-nginx (nas/default.conf)"]
+        nginx --> conf["its config: haddolib's nginx/default.conf, which also passes /api/ on to haddolib's server"]
     end
 ```
 
@@ -147,21 +147,7 @@ First-time setup on the NAS, in the shared folder `docker`:
 
 - `haddolib/covers/`, `haddolib/photos/` and `haddolib/synopses/`: copies of these folders of `haddolib`, made from the Mac with `rsync -rt`, e.g. `rsync -rt ~/Projects/haddolib/data/covers/ /Volumes/docker/haddolib/covers/`. During big copies, no Finder window may be open on the destination folder.
 - `haddoapp/`, with three empty folders `covers`, `photos` and `synopses` in it. The container shows the `haddolib` folders there, and it cannot create these folders itself, because it may only read `haddoapp/`.
-- `haddoapp-nginx/`, with a copy of `nas/default.conf` from this repo, e.g. `cp nas/default.conf /Volumes/docker/haddoapp-nginx/`. It makes nginx send `Cache-Control: no-cache` for `index.html`, `books.json` and the synopses, so the iPhone asks the NAS each time whether they changed and picks up a deploy. nginx reads it when the container starts: after changing it, restart the container.
-- In Container Manager, a container from the image `nginx`:
-  - name `haddoapp`, automatic restart on
-  - port 8080 on the NAS -> port 80 in the container
-  - five mounts, all read-only ("Schreibgeschützt"):
-
-| NAS folder                 | Path in the container            |
-| -------------------------- | -------------------------------- |
-| `docker/haddoapp`          | `/usr/share/nginx/html`          |
-| `docker/haddolib/covers`   | `/usr/share/nginx/html/covers`   |
-| `docker/haddolib/photos`   | `/usr/share/nginx/html/photos`   |
-| `docker/haddolib/synopses` | `/usr/share/nginx/html/synopses` |
-| `docker/haddoapp-nginx`    | `/etc/nginx/conf.d`              |
-
-A container's settings cannot be changed later. To change them, delete the container and create it again; nothing is lost, because the files live in the NAS folders.
+- The nginx container `haddoapp` (port 8080) is part of `haddolib`'s Container Manager project: `haddolib`'s `compose.yaml` describes its read-only mounts, and its config `nginx/default.conf` lives in `haddolib` too. Besides serving the app's files, that config sends `Cache-Control: no-cache` for `index.html`, `books.json` and the synopses, so the iPhone picks up a deploy, and it passes every request for `/api/` on to `haddolib`'s server. Setting it up and rebuilding it: `haddolib`'s README, section 6.2.
 
 Updating the data:
 
