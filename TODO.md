@@ -38,8 +38,11 @@
 - Naming of covers: "covers" come from ISBNdb, "photos" are mostly own photos of the cover, but more and more images from other providers. Both end up in `cover_file`, "cover" names two things, and "photo" no longer means what it says. Needs a refactoring; no solution yet. _Needs investigation_
 - In the Excel sheet, a book whose cover is not a URL shows its photo name instead of the ISBN. That rule breaks once ISBNs come from sources other than ISBNdb (a `haddolib` matter).
 
+## Tagging from the phone (roadmap step 5)
+
+- **Load the books from the server.** nginx forwards `/api/` to `haddolib-server`; the app gets a switch between `books.json` and `/api/books` (`haddolib` step 1b, with the open decision how nginx reaches the server).
+- **Tag editing on the book page.** Edit a book's tags and send them to the server (`haddolib` step 5). What the editing looks like on the phone: _Needs investigation_
+
 ## Done this session
 
-- ~~More fields in `books.json`~~ -- publisher, date, pages, binding, language, `book_note` and the workflow fields are exported as they are; `ROW_DEFINITIONS` in `src/bookPageRows.js` decides what the book page shows, with "Ort" spelled out and `DEFAULT_VALUES` hiding the usual workflow values. The grid shows no ISBN any more and a shorter location (`formatLocation` in `src/format.js`).
-- ~~Synopses~~ -- `haddolib` writes `data/synopses/<isbn13>.txt`; `make export` sets `synopsis_file` for each non-empty one, and the book page loads it and shows it as HTML (`synopsisHtml`). On the NAS, nginx sends `Cache-Control: no-cache` for `index.html`, `books.json` and the synopses (`nas/default.conf`).
-- ~~Books without an ISBN: show the photo file name in its place~~ -- no longer applies: the grid shows no ISBN since 2026-11-29.
+- ~~Export moves to `haddolib`~~ -- `make export-books` in `haddolib` writes `public/books.json` here; `scripts/`, `tests/` (Python), `docs/` (schema copies), `make export`, `make schema`, `setup-python` and `test-py` are gone, and `.gitignore` lost its Python and Yarn entries. The field table of `books.json` is in `haddolib`'s README, section 5.5.
