@@ -40,8 +40,9 @@
 
 ## Tagging from the phone (roadmap step 5)
 
-- **Load the books from the server.** nginx forwards `/api/` to `haddolib-server`; the app gets a switch between `books.json` and `/api/books` (`haddolib` step 1b, with the open decision how nginx reaches the server).
-- **Tag editing on the book page.** Edit a book's tags and send them to the server (`haddolib` step 5). What the editing looks like on the phone: _Needs investigation_
+- ~~**Load the books from the server.**~~ -- done 2026-12-03: `src/booksUrl.js` picks `api/books`, or `books.json` with `?from=file`; `App.jsx` reloads when the app comes back to the front (`visibilitychange`), keeps the books it has if a reload fails, and remembers the open book page by `selectedBookId`; `vite.config.js` passes `/api/` on to `make serve`.
+- **Tag editing on the book page.** Edit a book's tags and send them to the server (`haddolib` step 5). First ideas for the screen: every tag with a checkbox, the book's tags ticked; a tap ticks or unticks, and the tag stays in the list. A filter field narrows the list down (the umlaut-aware matching of `filter.js`); if nothing matches, one line "New tag: ..." creates it. For getting to know the tags, browsing the whole list matters as much: letter headings with an A-Z strip to jump, the number of books per tag, and a switch between alphabetical and by number of books (`haddolib`'s `tag_stats` has the counts). _Needs investigation_
+- **Last used tags on top.** After Christmas.
 
 ## Done this session
 

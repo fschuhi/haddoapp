@@ -9,6 +9,7 @@
 
 ---
 
+- **2026-12-03:** The app reads its books from the database on the NAS: it loads `api/books`, which nginx passes on to `haddolib`'s server, and reloads them each time it comes back to the front, so the home-screen app no longer has to be swiped away after an update.
 - **2026-11-30:** haddoapp is pure JavaScript: `books.json` now comes from `haddolib` (`make export-books` there), and the app's Python, its tests and the schema copies are gone. On the same evening `haddolib`'s server on the NAS answered `/api/books` to the iPhone for the first time.
 - **2026-11-29:** The synopses on the book page: about 1,400 books now come with their description from ISBNdb, formatted the way ISBNdb sends it, loaded only when the book page opens.
 - **2026-11-29:** A deploy now really reaches the iPhone: nginx tells Safari to ask for `index.html`, `books.json` and the synopses every time. Swipe the app away, open it, and the new version is there.

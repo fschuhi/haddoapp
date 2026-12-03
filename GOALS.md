@@ -8,9 +8,9 @@
 
 ## 📍 Current Session Pointer
 
-**Where we are:** `make deploy` brings the app and `books.json` to the NAS. The nginx container `haddoapp` serves it in the home network on port 8080, with covers, photos and synopses straight from the NAS folders; after a deploy, swiping the app away and opening it again shows the new version. A filter field above the grid narrows the shelves down by words from title, authors and tags. Tapping a book opens its book page: the cover, the bibliographic fields, the location spelled out, tags, note, unusual workflow values, and the synopsis. The app is presentable. Since 2026-11-30 `haddolib` writes `books.json` (`make export-books` there), haddoapp is JavaScript only, and `haddolib`'s server on the NAS answers `/api/books` on port 8081. All tests green.
+**Where we are:** The app on the iPhone reads its books from the database on the NAS (2026-12-03): it loads `api/books` from the nginx container `haddoapp` (port 8080), which passes the request on to `haddolib`'s server; both containers belong to `haddolib`'s Container Manager project. The app reloads the books each time it comes back to the front. `?from=file` loads `books.json` instead. On the Mac, `make dev` passes `/api/` on to `make serve` in `haddolib`. A filter field narrows the shelves down by words from title, authors and tags; tapping a book opens its book page with cover, bibliographic fields, location, tags, note and synopsis. All tests green.
 
-**What's next:** Tagging from the phone before the deadline (roadmap step 5). First the app loads its books from `haddolib`'s server instead of `books.json`; the steps on both sides are in `haddolib`'s `TODO.md`, _Database on the NAS_. Filter by room stays open (roadmap step 3); the Wohnzimmer books wait for their import into `haddolib`.
+**What's next:** Tagging from the phone before the deadline (roadmap step 5). The server side comes first, in `haddolib` (`TODO.md`, _Database on the NAS_, starting with a discussion of pull and push); then tag editing on the book page. Filter by room stays open (roadmap step 3).
 
 ---
 
