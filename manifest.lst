@@ -41,6 +41,7 @@ src/App.css
 src/App.jsx
 src/BookPage.jsx
 src/bookPageRows.js
+src/booksUrl.js
 src/filter.js
 src/format.js
 src/main.jsx
@@ -49,6 +50,7 @@ src/swipe.js
 ### --- Tests and fixtures data ---
 ## src
 src/bookPageRows.test.js
+src/booksUrl.test.js
 src/filter.test.js
 src/format.test.js
 src/swipe.test.js

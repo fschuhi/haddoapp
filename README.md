@@ -62,6 +62,8 @@ flowchart LR
 
 The app finds `books.json`, `covers/` and `photos/` in the folder it is served from: all its paths are relative. Each machine arranges that these three are there.
 
+Where the books come from: by default from `haddolib`'s server at `api/books`, also a relative path (on the NAS, nginx passes it on to the server; on the Mac, `make dev` passes it on to `make serve`). With `?from=file` at the end of the address, the app loads `books.json` instead (`src/booksUrl.js`). It loads the books again each time it comes back to the front, so an app started from the home screen shows what the database holds now, without being swiped away.
+
 ```mermaid
 flowchart TB
     subgraph mac ["Mac: development (make dev)"]
@@ -82,14 +84,14 @@ flowchart TB
     end
 ```
 
-On the Mac, `vite.config.js` sets `host: true`, so a phone on the same Wi-Fi can open the development server through the network address that `make dev` prints.
+On the Mac, `vite.config.js` sets `host: true`, so a phone on the same Wi-Fi can open the development server through the network address that `make dev` prints. It also passes every request for `/api/` on to `http://localhost:8000`, where `make serve` in `haddolib` runs the server.
 
 ### Inside the app
 
 ```mermaid
 flowchart LR
     html["index.html (empty div#root)"] --> main["src/main.jsx (starts React)"]
-    main --> app["src/App.jsx (loads books.json, draws the grid)"]
+    main --> app["src/App.jsx (loads the books, draws the grid)"]
     app --> fmt["src/format.js (formatLocation)"]
     app --> flt["src/filter.js (matchesFilter)"]
     app --> page["src/BookPage.jsx (the book page)"]
@@ -101,7 +103,7 @@ flowchart LR
 
 ### `books.json`
 
-A list with one object per book, in shelf order. `haddolib` writes it into `public/` (`make export-books` there). Its fields, the rule for `cover_file` and an invented example are in `haddolib`'s README, section 5.5: what `books.json` contains is `haddolib`'s promise to the app.
+A list with one object per book, in shelf order. `haddolib` writes it into `public/` (`make export-books` there). `haddolib`'s server sends the same list at `api/books`. Its fields, the rule for `cover_file` and an invented example are in `haddolib`'s README, section 5.5: what `books.json` contains is `haddolib`'s promise to the app.
 
 ---
 
@@ -124,7 +126,7 @@ A list with one object per book, in shelf order. `haddolib` writes it into `publ
 Private, all ignored by git:
 
 - `data/haddolib-copy.db`: the copy of the `haddolib` database that `make export-books` in `haddolib` reads
-- `public/books.json`: the export the app loads, written by `haddolib`
+- `public/books.json`: the export the app loads with `?from=file`, written by `haddolib`
 - `public/covers`, `public/photos`, `public/synopses`: symlinks to these folders of `haddolib` on the Mac
 
 The repo never holds the catalogue or any export of it. Tests and docs work with invented books.
@@ -157,7 +159,7 @@ Updating the data:
 
 Day to day:
 
-- `make dev`: the app on the Mac at `http://localhost:3000`
+- `make dev`: the app on the Mac at `http://localhost:3000`. It loads the books from the server, so `make serve` in `haddolib` has to run too (or add `?from=file` to the address)
 - `make test`: all tests once
 - `make build`: build the app into `dist/`, without `public/`: no `books.json`, no covers.
 - `make deploy`: build, copy to the NAS, check every file

@@ -10,6 +10,11 @@ export default defineConfig({
     port: 3000,
     open: true,
     host: true, // also reachable from the iPhone on the home Wi-Fi, via the Mac's address
+    // Requests for /api/ go on to haddolib's server on the Mac (make serve there),
+    // as nginx passes them on to haddolib-server on the NAS.
+    proxy: {
+      '/api': 'http://localhost:8000',
+    },
   },
   build: {
     // make build leaves public/ out of dist/. Otherwise it would follow the covers
