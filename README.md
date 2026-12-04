@@ -157,6 +157,8 @@ Updating the data:
 2. In `haddolib`: `make export-books` writes `public/books.json` here. A book gets a `synopsis_file` if `haddolib`'s `data/synopses/` holds a non-empty `<isbn13>.txt` for it.
 3. With `docker` open in the Finder: `make deploy` builds the app and copies it with `books.json` to the NAS (`NAS_APP=...` for another folder). If haddolib has new covers, photos or synopses, copy them to the NAS first with `rsync -rt`, as in the first-time setup. Then swipe haddoapp away in the iPhone's app switcher and open it again; in Safari, pull the page down instead. Without the swipe, iOS often just brings back the paused app with the old page.
 
+On the iPhone: the phone must be in the home network (an address `192.168.178.x`, Settings -> WLAN -> (i) -> IP-Adresse). From the guest Wi-Fi the NAS cannot be reached: the home-screen app stays black, and Safari says the server no longer answers. iOS may join the guest network by itself, so switch off "Automatisch verbinden" for it there.
+
 Day to day:
 
 - `make dev`: the app on the Mac at `http://localhost:3000`. It loads the books from the server, so `make serve` in `haddolib` has to run too (or add `?from=file` to the address)
