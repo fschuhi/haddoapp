@@ -18,6 +18,7 @@
 
 ## Browsing (roadmap step 3)
 
+- **A random start.** When the app opens, show a random part of the shelves instead of rack 01, box 01, position 1: the first boxes are a bit boring, and opening the app should be a small adventure. _Needs investigation_: a random book or a random box at the top; only on a fresh start, or also when the app comes back to the front (it reloads then, and remembers an open book page).
 - Filter by room, working like the filter field does for title, authors and tags. Next up: the Wohnzimmer is the second room, with the books on its Tisch scanned on 2026-11-29 and waiting for their import into `haddolib`.
 - Sort with German rules, umlauts with their base letters. Tags are sorted by character code now, so "Ästhetik" comes after "Zoologie". Probably in the app with `Intl.Collator('de')`, together with sorting by title and author.
 - Filter controls that leave the screen to the covers: research and brainstorm patterns (field hidden above the top that a pull-down reveals, a bar that hides on scroll-down and comes back on scroll-up, a floating button that opens the filters, a see-through "glass" bar). _Needs investigation_
@@ -40,10 +41,5 @@
 
 ## Tagging from the phone (roadmap step 5)
 
-- ~~**Load the books from the server.**~~ -- done 2026-12-03: `src/booksUrl.js` picks `api/books`, or `books.json` with `?from=file`; `App.jsx` reloads when the app comes back to the front (`visibilitychange`), keeps the books it has if a reload fails, and remembers the open book page by `selectedBookId`; `vite.config.js` passes `/api/` on to `make serve`.
 - **Tag editing on the book page.** Edit a book's tags and send them to the server (`haddolib` step 5). First ideas for the screen: every tag with a checkbox, the book's tags ticked; a tap ticks or unticks, and the tag stays in the list. A filter field narrows the list down (the umlaut-aware matching of `filter.js`); if nothing matches, one line "New tag: ..." creates it. For getting to know the tags, browsing the whole list matters as much: letter headings with an A-Z strip to jump, the number of books per tag, and a switch between alphabetical and by number of books (`haddolib`'s `tag_stats` has the counts). _Needs investigation_
 - **Last used tags on top.** After Christmas.
-
-## Done this session
-
-- ~~Export moves to `haddolib`~~ -- `make export-books` in `haddolib` writes `public/books.json` here; `scripts/`, `tests/` (Python), `docs/` (schema copies), `make export`, `make schema`, `setup-python` and `test-py` are gone, and `.gitignore` lost its Python and Yarn entries. The field table of `books.json` is in `haddolib`'s README, section 5.5.
