@@ -10,7 +10,7 @@
 
 **Where we are:** The app on the iPhone reads its books from the database on the NAS (2026-12-03): it loads `api/books` from the nginx container `haddoapp` (port 8080), which passes the request on to `haddolib`'s server; both containers belong to `haddolib`'s Container Manager project. The app reloads the books each time it comes back to the front. `?from=file` loads `books.json` instead. On the Mac, `make dev` passes `/api/` on to `make serve` in `haddolib`. A filter field narrows the shelves down by words from title, authors and tags; tapping a book opens its book page with cover, bibliographic fields, location, tags, note and synopsis. `haddolib`'s server writes tags (2026-12-04): `PUT /api/book-tags` takes the book's `isbn13` (or, for a book without one, its `cover_ref`, now in `/api/books`), `tags_before` and `tags`, and answers 409 if the tags changed in the meantime; the first tag set through it, from the server's `/docs` page, showed on the iPhone. The phone must be in the home Wi-Fi, not the guest network (README, Running). All tests green.
 
-**What's next:** In `haddolib`, step 4 (`TODO.md`, _Database on the NAS_): pull, sync and the guards. Then tag editing on the book page (roadmap step 5), against `PUT /api/book-tags`, before the deadline. Filter by room stays open (roadmap step 3).
+**What's next:** Tag editing on the book page (roadmap step 5), against `PUT /api/book-tags`, before the deadline. `haddolib` finished step 4 (2026-12-05): tags set through the server come home to Excel with `make sync`, and nothing in `haddolib` overwrites them on the way. The app needs nothing from those guards: the server checks `tags_before` itself and answers 409. Filter by room stays open (roadmap step 3).
 
 ---
 

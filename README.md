@@ -1,5 +1,7 @@
 # haddoapp
 
+> ⚠️ **NO PORT FORWARDING -- DANGEROUS.** The server has no password: anyone who reaches port 8080 or 8081 can read the whole catalogue and replace the database (`PUT /api/database`). Never forward these ports in the router. From outside the home network, always connect through a VPN into the home network.
+
 A read-only browser for our home library, on the iPhone, in the home network only.
 
 haddoapp shows the books catalogued in `haddolib` as a grid of covers in shelf order, with location and tags below each cover. It reads an export of a copy of the `haddolib` database and never changes anything.
