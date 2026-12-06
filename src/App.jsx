@@ -4,7 +4,7 @@ import { formatLocation } from './format.js'
 import { matchesFilter } from './filter.js'
 import BookPage from './BookPage.jsx'
 import TagSheet from './TagSheet.jsx'
-import { countTags, sortTagCounts } from './tagSheet.js'
+import { countTags, sameTags, withNewTags } from './tagSheet.js'
 import { booksUrl } from './booksUrl.js'
 
 // The app is read-only: everything it shows comes from haddolib, by default from
@@ -21,8 +21,9 @@ export default function App() {
   // null = no book page open. The id, not the book: after a reload, the book page
   // then shows the book from the new list.
   const [selectedBookId, setSelectedBookId] = useState(null)
-  // The tag sheet: whether it is up, and the tags ticked in it right now
+  // The tag sheet: whether it is up, the book's tags when it opened, and the tags ticked right now
   const [tagSheetOpen, setTagSheetOpen] = useState(false)
+  const [tagsBefore, setTagsBefore] = useState([])
   const [tickedTags, setTickedTags] = useState([])
 
   // Load the books when the page opens, and again each time the app comes back to
@@ -71,13 +72,19 @@ export default function App() {
   const countText =
     filterText.trim() === '' ? books.length : `${matchingBooks.length} von ${books.length}`
 
-  // All tags with their counts, for the tag sheet; counted again on every render, fast enough too.
-  const tagCounts = sortTagCounts(countTags(books), 'name')
+  // All tags with their counts, plus new tags created in the tag sheet; counted again on every
+  // render, fast enough too.
+  const tagCounts = withNewTags(countTags(books), tickedTags)
 
   // Opening the tag sheet starts the ticks from the book's tags.
   function openTagSheet() {
+    setTagsBefore(selectedBook.tags)
     setTickedTags(selectedBook.tags)
     setTagSheetOpen(true)
+  }
+
+  function closeTagSheet() {
+    setTagSheetOpen(false)
   }
 
   function toggleTag(tag) {
@@ -137,8 +144,10 @@ export default function App() {
         book={selectedBook}
         tagCounts={tagCounts}
         tickedTags={tickedTags}
+        changed={!sameTags(tickedTags, tagsBefore)}
         onToggleTag={toggleTag}
-        onClose={() => setTagSheetOpen(false)}
+        onCancel={closeTagSheet}
+        onDone={closeTagSheet}
       />
     </main>
   )

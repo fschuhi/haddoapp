@@ -24,6 +24,19 @@ export function countTags(books) {
   return [...counts].map(([tag, count]) => ({ tag, count }))
 }
 
+// The tag counts plus every ticked tag that no book has yet, with count 0: a tag just created in
+// the tag sheet, so that it shows in the list until it is saved. Returns a new list.
+export function withNewTags(tagCounts, tickedTags) {
+  const counted = new Set(tagCounts.map(({ tag }) => tag))
+  const newTags = tickedTags.filter((tag) => !counted.has(tag)).map((tag) => ({ tag, count: 0 }))
+  return [...tagCounts, ...newTags]
+}
+
+// True if both lists hold the same tags, in any order: whether the ticks have changed.
+export function sameTags(a, b) {
+  return a.length === b.length && a.every((tag) => b.includes(tag))
+}
+
 // The order of two tags, for sort(): hash tags first, then German rules.
 // Also the order of the tag tokens.
 export function compareTags(a, b) {

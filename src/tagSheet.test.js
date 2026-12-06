@@ -5,7 +5,9 @@ import {
   headingLetter,
   matchesTagSearch,
   newTagRow,
+  sameTags,
   sortTagCounts,
+  withNewTags,
 } from './tagSheet.js'
 
 // Invented books and tags only: this repo is public.
@@ -25,6 +27,38 @@ describe('countTags', () => {
 
   test('no books, no tag counts', () => {
     expect(countTags([])).toEqual([])
+  })
+})
+
+describe('withNewTags', () => {
+  const tagCounts = [{ tag: 'Krimi', count: 58 }]
+
+  test('adds a ticked tag that no book has, with count 0', () => {
+    expect(withNewTags(tagCounts, ['Krimi', 'Seefahrt'])).toEqual([
+      { tag: 'Krimi', count: 58 },
+      { tag: 'Seefahrt', count: 0 },
+    ])
+  })
+
+  test('adds nothing when every ticked tag is counted', () => {
+    expect(withNewTags(tagCounts, ['Krimi'])).toEqual(tagCounts)
+  })
+
+  test('returns a new list; the original stays as it is', () => {
+    withNewTags(tagCounts, ['Seefahrt'])
+    expect(tagCounts).toEqual([{ tag: 'Krimi', count: 58 }])
+  })
+})
+
+describe('sameTags', () => {
+  test('the same tags, in any order', () => {
+    expect(sameTags(['Krimi', 'Ägypten'], ['Ägypten', 'Krimi'])).toBe(true)
+    expect(sameTags([], [])).toBe(true)
+  })
+
+  test('a tag more, or a different tag', () => {
+    expect(sameTags(['Krimi'], ['Krimi', 'Ägypten'])).toBe(false)
+    expect(sameTags(['Krimi'], ['Ägypten'])).toBe(false)
   })
 })
 

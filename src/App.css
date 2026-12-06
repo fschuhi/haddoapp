@@ -178,6 +178,7 @@ h1 {
   font: inherit;
   font-size: 16px;
   font-weight: 500;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* The tag sheet, in iOS colours. Always in the page: while closed it waits below the
@@ -197,10 +198,11 @@ h1 {
   pointer-events: auto;
 }
 
+/* --visible-height: the part of the screen above the keyboard (TagSheet.jsx sets it). */
 .tag-sheet {
   position: fixed;
   top: 12px;
-  bottom: 0;
+  height: calc(var(--visible-height, 100dvh) - 12px);
   left: 0;
   right: 0;
   max-width: 600px;
@@ -224,12 +226,14 @@ h1 {
   }
 }
 
+/* No grey flash on tap (Safari's tap highlight): the tick is the feedback. */
 .tag-sheet button {
   font: inherit;
   color: inherit;
   background: none;
   border: 0;
   padding: 0;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .tag-sheet-bar {
@@ -302,8 +306,98 @@ h1 {
   font-size: 15px;
 }
 
-/* The list scrolls on its own; contain keeps the book page underneath from scrolling along. */
+/* The search field, 16px like the grid's filter field, so Safari does not zoom in. */
+.tag-sheet-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 12px 8px;
+  padding: 0 0 0 10px;
+  border-radius: 10px;
+  background: #e3e3e8;
+}
+
+.tag-sheet-search > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: #8e8e93;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.tag-sheet-search input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  border: 0;
+  outline: none;
+  background: none;
+  font: inherit;
+  font-size: 16px;
+}
+
+/* Safari's own clear button would sit next to ours. */
+.tag-sheet-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.tag-sheet .tag-sheet-clear {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 40px;
+}
+
+.tag-sheet-clear svg {
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background: #8e8e93;
+  stroke: #e3e3e8;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+/* The A-Z / Anzahl switch, as an iOS segmented control. */
+.tag-sheet-switch {
+  display: flex;
+  gap: 2px;
+  margin: 0 12px 8px;
+  padding: 2px;
+  border-radius: 9px;
+  background: #e3e3e8;
+}
+
+.tag-sheet-switch button {
+  flex: 1;
+  min-height: 32px;
+  border-radius: 7px;
+  font-size: 15px;
+}
+
+.tag-sheet .tag-sheet-switch-on {
+  background: #fff;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+/* The list with the A-Z strip and the large letter laid over it. */
+.tag-sheet-list-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The list scrolls on its own; contain keeps the book page underneath from scrolling along.
+   relative: the rows' offsetTop, which the A-Z strip jumps to, counts from the list's top. */
 .tag-sheet-list {
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -311,17 +405,81 @@ h1 {
   background: #fff;
 }
 
-/* 56px rows, the whole row is the tap target. */
+/* Room on the right for the A-Z strip. Three classes, so that it wins over the padding
+   of .tag-sheet .tag-sheet-row further down. */
+.tag-sheet .tag-sheet-list-with-strip .tag-sheet-row {
+  padding-right: 30px;
+}
+
+/* A letter heading stays pinned at the top while its letter scrolls by. */
+.tag-sheet-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 4px 16px;
+  background: #f2f2f7;
+  color: #6c6c70;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* touch-action: none: a finger on the strip picks letters instead of scrolling the list. */
+.tag-sheet-strip {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tag-sheet-strip span {
+  width: 100%;
+  padding: 1.5px 0;
+  text-align: center;
+  color: #007aff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.tag-sheet-strip-letter {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  z-index: 3;
+  width: 76px;
+  height: 76px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 40px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+/* 44px rows, the whole row is the tap target; the text as large as the book page's rows. */
 .tag-sheet .tag-sheet-row {
   display: flex;
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 56px;
+  min-height: 44px;
   padding: 0 16px;
   border-bottom: 0.5px solid #d1d1d6;
   text-align: left;
-  font-size: 17px;
+  font-size: 0.9rem;
 }
 
 .tag-sheet-row-tag {
@@ -362,4 +520,70 @@ h1 {
   border: solid #fff;
   border-width: 0 2.5px 2.5px 0;
   transform: translateY(-1px) rotate(45deg);
+}
+
+/* The new-tag row: dashed and amber, so it does not look like a tag; solid on the second tap. */
+.tag-sheet .tag-sheet-new {
+  display: flex;
+  align-items: center;
+  width: calc(100% - 24px);
+  min-height: 56px;
+  margin: 12px;
+  padding: 0 14px;
+  border: 1.5px dashed #8a5300;
+  border-radius: 12px;
+  background: #fff3dc;
+  color: #8a5300;
+  text-align: left;
+}
+
+.tag-sheet .tag-sheet-new-confirm {
+  border-style: solid;
+  font-weight: 600;
+}
+
+/* "Abbrechen" with changes: an iOS action sheet over the bottom of the tag sheet. */
+.tag-sheet-confirm {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.tag-sheet-confirm-group {
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.tag-sheet-confirm-group p {
+  margin: 0;
+  padding: 12px 16px;
+  border-bottom: 0.5px solid #d1d1d6;
+  text-align: center;
+  color: #6c6c70;
+  font-size: 13px;
+}
+
+.tag-sheet .tag-sheet-confirm button {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  background: #fff;
+  font-size: 19px;
+}
+
+.tag-sheet .tag-sheet-confirm-discard {
+  color: #ff3b30;
+}
+
+.tag-sheet .tag-sheet-confirm-keep {
+  border-radius: 14px;
+  color: #007aff;
+  font-weight: 600;
 }
