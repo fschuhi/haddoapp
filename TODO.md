@@ -31,6 +31,7 @@
 ## Display
 
 - Revisit the grey 2:3 frames around the covers (low priority): rows line up nicely, but oddly shaped books are memorable exactly because they are odd.
+- **Long tags in the grid.** A long tag of one word, e.g. "Organisationspsychologie", runs past its narrow column into the next one. Break such tags sensibly: hyphenation (`hyphens: auto`, which works because `index.html` says `lang="de"`), with `overflow-wrap: anywhere` as the fallback. _Needs investigation_: whether Safari hyphenates German tags well enough.
 - A cover file missing on disk shows the browser's broken-image icon. How many are missing, and should the empty frame show instead? _Needs investigation_
 
 ## Covers (`haddolib` or haddoapp?)
@@ -41,17 +42,6 @@
 
 ## Tagging from the phone (roadmap step 5)
 
-- **Tag editing on the book page.** Designed on 2026-12-06 with a clickable prototype. A button "Tags bearbeiten" on the book page, shown for every book, opens the tag sheet: a panel that slides up over the book page.
-  - Prototype: https://claude.ai/artifact/PwXeDNi1Mm521DgsVwLN7o (private to the owner)
-  - Top bar: "Abbrechen" on the left, the title "Tags", "Fertig" on the right; below it the book's title.
-  - The tag tokens: the ticked tags at the top of the tag sheet, each with an x that unticks it.
-  - The search field "Tag suchen", with an x at its right end while it holds text; the x empties it and keeps the keyboard open. A tag matches if every typed word appears in its name, upper and lower case ignored, as in `filter.js`.
-  - A switch "A-Z" / "Anzahl": tags sorted by name with German rules (`Intl.Collator('de')`), or by number of books, most first.
-  - The list: one row per tag, at least 56 px high, the whole row the tap target; the name on the left, the number of books in grey, the tick on the right. A tap ticks or unticks, and the row stays where it is. The numbers are counted from the books the app has loaded.
-  - Hash tags (tags starting with "#", up to about five) come first, in both orders.
-  - "A-Z" without search text: letter headings that stay pinned at the top while their letter scrolls by ("#" for the hash tags, Ä under A, Ü under U), and the A-Z strip on the right edge: a finger sliding along it shows the letter large in the middle and makes the list jump to it.
-  - The new-tag row "+ Neuer Tag: ..." at the end of the list whenever no tag equals the search text (upper and lower case ignored), in a colour of its own. The first tap asks again ("Nochmal tippen zum Anlegen"), the second creates the tag, ticks it and empties the search field. With a comma in the search text the row says "Ein Tag darf kein Komma enthalten" and creates nothing.
-  - "Fertig" closes the tag sheet and, if the ticks changed, sends `PUT /api/book-tags` once: `isbn13` (or `cover_ref`), `tags_before` (the tags when the tag sheet opened) and `tags`. "Abbrechen" closes it; if the ticks changed, it first asks "Änderungen verwerfen" / "Weiter bearbeiten".
-  - The tag sheet keeps its list position from one book to the next.
-  - Errors: without a connection the tag sheet stays open with its ticks and says "Nicht gespeichert: keine Verbindung zum Server"; "Fertig" tries again. On 409 it says the tags were changed in the meantime, reloads the books and shows the book's current tags, to be ticked again.
+- ~~**Tag editing on the book page.**~~ Done 2026-12-06: the tag sheet as designed, saving through `PUT /api/book-tags`; described in README, _The app_. Changed from the design while trying it on the iPhone: rows 44 px with the book page's text size (0.9rem); after a search the list returns to where it was. Tried on the Mac only (`make dev` and `make serve`).
+- **The tag sheet's error messages in action.** See "keine Verbindung", the 409 and a refusal on the phone. On the Mac, with `make serve` down, Vite answers in its place, so the message says "Fehler 500" instead of "keine Verbindung zum Server"; on the NAS nginx would answer 502. Decide whether such a 5xx should also say "keine Verbindung".
 - **Last used tags on top.** After Christmas.

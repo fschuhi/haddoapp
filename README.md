@@ -2,9 +2,9 @@
 
 > ⚠️ **NO PORT FORWARDING -- DANGEROUS.** The server has no password: anyone who reaches port 8080 or 8081 can read the whole catalogue and replace the database (`PUT /api/database`). Never forward these ports in the router. From outside the home network, always connect through a VPN into the home network.
 
-A read-only browser for our home library, on the iPhone, in the home network only.
+A browser for our home library, on the iPhone, in the home network only. The one thing it changes is a book's tags.
 
-haddoapp shows the books catalogued in `haddolib` as a grid of covers in shelf order, with location and tags below each cover. It reads an export of a copy of the `haddolib` database and never changes anything.
+haddoapp shows the books catalogued in `haddolib` as a grid of covers in shelf order, with location and tags below each cover. It reads the books from `haddolib`'s server (or from an export), and writes back only a book's tags, through that server.
 
 ---
 
@@ -23,7 +23,7 @@ haddoapp shows the books catalogued in `haddolib` as a grid of covers in shelf o
 ## Vision and Core Philosophy
 
 - Browse the library on the phone the way you walk along the shelves: covers side by side, in shelf order.
-- Read-only. Cataloguing (bulk import, scanning, tagging) happens in `haddolib`, with its Excel frontend. haddoapp only shows the result.
+- Cataloguing (bulk import, scanning) happens in `haddolib`, with its Excel frontend. haddoapp shows the result; tags can also be set on the phone, through `haddolib`'s server.
 - An update is small: copy the database, export, copy one file.
 - Home network only: no accounts, nothing exposed to the internet.
 - This repo is public. It holds code, structure and invented examples, never data about the real library (see [Data files](#data-files)).
@@ -43,6 +43,7 @@ haddoapp shows the books catalogued in `haddolib` as a grid of covers in shelf o
 - Above the grid, a filter field: every typed word must appear in the title, the authors or a tag, also inside a longer word ("physik" finds "Astrophysik"); upper and lower case are ignored. The heading shows how many books match. The field scrolls away with the heading.
 - Covers are loaded lazily: the browser only fetches those near the visible part of the page.
 - Tap a book to open its book page, over the grid: the cover at the top, fitted into 60% of the screen height, then one row for each entry of `ROW_DEFINITIONS` in `src/bookPageRows.js`: Titel, Autoren, Verlag (`publisher, date_published`), Seiten, Einband, Sprache, ISBN, Ort, Tags, Notiz (`book_note`), then the workflow fields `book_status`, `revision_source`, `revision_comment`, `cover_source` and `cover_status`, with the field name as caption. A workflow field shows only when its value is not one of its usual values in `DEFAULT_VALUES` (e.g. `cover_status` other than `beautiful`). Empty rows are left out, so a book with little information shows few rows. Below the rows, over the full width: the synopsis ("Beschreibung"), if the book has a `synopsis_file`. It is loaded when the book page opens and shown as HTML: `synopsisHtml` in `src/format.js` keeps the few tags ISBNdb uses, shows any other `<` as text and turns line breaks into `<br>`. The row "Ort" spells out room, rack, box and position as they are in the database, e.g. `Magazin, rack 01, box 03 (7)`; a book without a room shows it in red, as `room missing! rack 01, box 03 (7)`. Swipe right or tap "Schließen" to close it; the grid is back where it was.
+- On the book page, "Tags bearbeiten" (right below the rows) opens the tag sheet (`src/TagSheet.jsx`), which slides up over the book page: the ticked tags as tag tokens at the top (each with an x that unticks it), a search field with its own x, a switch "A-Z" / "Anzahl", and every tag as a row (44 px, the whole row the tap target) with its number of books and a tick on the right. The numbers are counted from the loaded books. Hash tags (starting with "#") come first in both orders. In A-Z order without search text, letter headings stay pinned at the top while their letter scrolls by (Ä under A), and the A-Z strip on the right edge makes the list jump to the letter under the finger. If no tag equals the search text (upper and lower case ignored), the new-tag row at the end creates it on a second tap; a comma is refused. "Fertig" sends changed tags to `PUT /api/book-tags` (`src/saveTags.js`) and shows them as the server stored them; if that fails, the tag sheet stays open with its ticks and a message, and on 409 the ticks start again from the book's current tags. "Abbrechen" asks before it throws changes away. App draws the tag sheet all the time, hidden while closed, so it keeps its list position from one book to the next; after a search, the list returns to where it was.
 - The page does not sway sideways: the grid scrolls straight up and down.
 - The position is a hint, not a fact: books get put back into their box in a different order.
 
@@ -99,6 +100,9 @@ flowchart LR
     app --> page["src/BookPage.jsx (the book page)"]
     page --> rows["src/bookPageRows.js (bookPageRows)"]
     page --> swipe["src/swipe.js (isSwipeRight)"]
+    app --> sheet["src/TagSheet.jsx (the tag sheet)"]
+    sheet --> tags["src/tagSheet.js (countTags, sortTagCounts, headingLetter, ...)"]
+    app --> save["src/saveTags.js (saveBookTags)"]
     app --> css["src/App.css"]
     html --> icon["src/assets/apple-touch-icon.png (home-screen icon)"]
 ```
@@ -111,7 +115,7 @@ A list with one object per book, in shelf order. `haddolib` writes it into `publ
 
 ## Relation to sibling projects
 
-- **`haddolib`**: catalogues the books in a SQLite database, with an Excel frontend (PyXLL). It owns the database and the cover images, and it writes `books.json` from a copy of the database, never the live one. haddoapp never reads the database itself and never writes.
+- **`haddolib`**: catalogues the books in a SQLite database, with an Excel frontend (PyXLL). It owns the database and the cover images, and it writes `books.json` from a copy of the database, never the live one. haddoapp never reads or writes the database itself: it reads the books through `haddolib`'s server (or `books.json`), and writes a book's tags only through `PUT /api/book-tags`.
 
 ---
 
