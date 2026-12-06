@@ -587,3 +587,17 @@ h1 {
   color: #007aff;
   font-weight: 600;
 }
+
+/* Why saving failed, below the title: red, as the book page's warning rows. */
+.tag-sheet-error {
+  margin: 0 12px 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fdecea;
+  color: #c00;
+  font-size: 14px;
+}
+
+.tag-sheet .tag-sheet-bar .tag-sheet-done:disabled {
+  color: #8e8e93;
+}

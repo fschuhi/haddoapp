@@ -19,14 +19,19 @@ const STRIP_LETTERS = ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']
 // - tagCounts: all tags with their counts, in any order (tagSheet.js)
 // - tickedTags: the tags ticked right now
 // - changed: true if the ticks differ from the book's tags
+// - saving: true while "Fertig" waits for the server
+// - saveError: why saving failed, shown below the top bar; null = nothing to say
 // - onToggleTag(tag): a tap on a row or a token, or a new tag created
-// - onCancel, onDone: "Abbrechen" and "Fertig"
+// - onCancel: "Abbrechen"
+// - onDone: "Fertig"; returns a promise of true if the tag sheet closed (saved, or no change)
 export default function TagSheet({
   open,
   book,
   tagCounts,
   tickedTags,
   changed,
+  saving,
+  saveError,
   onToggleTag,
   onCancel,
   onDone,
@@ -88,18 +93,28 @@ export default function TagSheet({
     listRef.current.scrollTop = 0
   }
 
-  // Both ways out empty the search, so the next book starts with the whole list.
-  function close(onClose) {
-    setConfirmingCancel(false)
+  // Once the tag sheet closes, the search is emptied, so the next book starts with the whole list.
+  function emptySearch() {
     if (searchText !== '') changeSearchText('')
+  }
+
+  function cancel() {
+    setConfirmingCancel(false)
     searchRef.current.blur()
-    onClose()
+    emptySearch()
+    onCancel()
   }
 
   function handleCancel() {
-    if (!changed) return close(onCancel)
+    if (!changed) return cancel()
     searchRef.current.blur()
     setConfirmingCancel(true)
+  }
+
+  // If saving fails, the tag sheet stays open with its search, ticks and the message.
+  async function handleDone() {
+    searchRef.current.blur()
+    if (await onDone()) emptySearch()
   }
 
   // A new tag takes two taps, so that a typo does not become a tag by accident.
@@ -142,11 +157,17 @@ export default function TagSheet({
             Abbrechen
           </button>
           <h2>Tags</h2>
-          <button type="button" className="tag-sheet-done" onClick={() => close(onDone)}>
-            Fertig
+          {/* disabled while saving, so a second tap cannot send the tags twice */}
+          <button type="button" className="tag-sheet-done" onClick={handleDone} disabled={saving}>
+            {saving ? 'Speichert...' : 'Fertig'}
           </button>
         </div>
         <p className="tag-sheet-title">{book?.title}</p>
+        {saveError && (
+          <p className="tag-sheet-error" role="alert">
+            {saveError}
+          </p>
+        )}
         <div className="tag-sheet-tokens">
           {tickedTags.length === 0 ? (
             <span className="tag-sheet-no-tokens">Noch keine Tags</span>
@@ -289,11 +310,7 @@ export default function TagSheet({
           <div className="tag-sheet-confirm">
             <div className="tag-sheet-confirm-group">
               <p>Deine Änderungen an den Tags gehen verloren.</p>
-              <button
-                type="button"
-                className="tag-sheet-confirm-discard"
-                onClick={() => close(onCancel)}
-              >
+              <button type="button" className="tag-sheet-confirm-discard" onClick={cancel}>
                 Änderungen verwerfen
               </button>
             </div>

@@ -5,11 +5,24 @@ import { matchesFilter } from './filter.js'
 import BookPage from './BookPage.jsx'
 import TagSheet from './TagSheet.jsx'
 import { countTags, sameTags, withNewTags } from './tagSheet.js'
+import { saveBookTags } from './saveTags.js'
 import { booksUrl } from './booksUrl.js'
 
-// The app is read-only: everything it shows comes from haddolib, by default from
-// its server (api/books), with ?from=file from books.json (booksUrl.js).
+// Everything the app shows comes from haddolib, by default from its server (api/books),
+// with ?from=file from books.json (booksUrl.js). The one thing it writes back is a book's
+// tags, from the tag sheet (saveTags.js).
 const BOOKS_URL = booksUrl(window.location.search)
+
+// The books as a promise. cache: 'no-cache' makes the browser ask the server whether the
+// books have changed (cheap when they have not). Without it, nginx's plain Last-Modified and
+// ETag headers let Safari reuse a stored copy, and the home-screen app kept showing old data
+// after a deploy.
+function fetchBooks() {
+  return fetch(BOOKS_URL, { cache: 'no-cache' }).then((response) => {
+    if (!response.ok) throw new Error(`${BOOKS_URL}: ${response.status}`)
+    return response.json()
+  })
+}
 
 export default function App() {
   // null = not loaded yet; afterwards the list of books
@@ -25,21 +38,16 @@ export default function App() {
   const [tagSheetOpen, setTagSheetOpen] = useState(false)
   const [tagsBefore, setTagsBefore] = useState([])
   const [tickedTags, setTickedTags] = useState([])
+  // Saving the tags: true while waiting for the server, and the message if it failed
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState(null)
 
   // Load the books when the page opens, and again each time the app comes back to
   // the front (visibilitychange): an app started from the home screen has no
   // pull-down to reload, and this way it shows what the database holds now.
-  // cache: 'no-cache' makes the browser ask the server whether the books have
-  // changed (cheap when they have not). Without it, nginx's plain Last-Modified and
-  // ETag headers let Safari reuse a stored copy, and the home-screen app kept
-  // showing old data after a deploy.
   useEffect(() => {
     function loadBooks() {
-      fetch(BOOKS_URL, { cache: 'no-cache' })
-        .then((response) => {
-          if (!response.ok) throw new Error(`${BOOKS_URL}: ${response.status}`)
-          return response.json()
-        })
+      fetchBooks()
         .then((loadedBooks) => {
           setBooks(loadedBooks)
           setError(null)
@@ -80,11 +88,54 @@ export default function App() {
   function openTagSheet() {
     setTagsBefore(selectedBook.tags)
     setTickedTags(selectedBook.tags)
+    setSaveError(null)
     setTagSheetOpen(true)
   }
 
   function closeTagSheet() {
+    setSaveError(null)
     setTagSheetOpen(false)
+  }
+
+  // "Fertig": saves the ticks if they changed, then closes the tag sheet. Returns true if the
+  // tag sheet closed. If saving fails, it stays open with the ticks and a message; on 409 the
+  // ticks start again from the book's tags as the server now has them.
+  async function saveTagSheet() {
+    if (sameTags(tickedTags, tagsBefore)) {
+      closeTagSheet()
+      return true
+    }
+    const book = selectedBook
+    setSaving(true)
+    setSaveError(null)
+    try {
+      const storedTags = await saveBookTags(book, tagsBefore, tickedTags)
+      // The book page and the counts show the new tags at once, without reloading all books.
+      setBooks((current) =>
+        current.map((other) =>
+          other.book_id === book.book_id ? { ...other, tags: storedTags } : other
+        )
+      )
+      closeTagSheet()
+      return true
+    } catch (error) {
+      if (error.kind === 'changed') {
+        try {
+          const loadedBooks = await fetchBooks()
+          setBooks(loadedBooks)
+          const currentTags =
+            loadedBooks.find((other) => other.book_id === book.book_id)?.tags ?? []
+          setTagsBefore(currentTags)
+          setTickedTags(currentTags)
+        } catch {
+          // Reloading failed too: the message below still says what happened.
+        }
+      }
+      setSaveError(error.message)
+      return false
+    } finally {
+      setSaving(false)
+    }
   }
 
   function toggleTag(tag) {
@@ -145,9 +196,11 @@ export default function App() {
         tagCounts={tagCounts}
         tickedTags={tickedTags}
         changed={!sameTags(tickedTags, tagsBefore)}
+        saving={saving}
+        saveError={saveError}
         onToggleTag={toggleTag}
         onCancel={closeTagSheet}
-        onDone={closeTagSheet}
+        onDone={saveTagSheet}
       />
     </main>
   )
