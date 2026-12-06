@@ -164,3 +164,202 @@ h1 {
 .book-page-synopsis ul {
   padding-left: 20px;
 }
+
+/* "Tags bearbeiten": full width and tall, so it is easy to hit. */
+.book-page-edit-tags {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin: 0 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: #e5f0ff;
+  color: #007aff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* The tag sheet, in iOS colours. Always in the page: while closed it waits below the
+   bottom edge; open slides it up, leaving a strip of the book page visible at the top.
+   The backdrop dims that strip and catches taps on it. */
+.tag-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.tag-sheet-backdrop.tag-sheet-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tag-sheet {
+  position: fixed;
+  top: 12px;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  max-width: 600px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: #f2f2f7;
+  border-radius: 12px 12px 0 0;
+  transform: translateY(105%);
+  transition: transform 0.3s ease-out;
+}
+
+.tag-sheet.tag-sheet-open {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tag-sheet,
+  .tag-sheet-backdrop {
+    transition: none;
+  }
+}
+
+.tag-sheet button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.tag-sheet-bar {
+  display: flex;
+  align-items: center;
+  padding: 6px 8px;
+}
+
+.tag-sheet-bar button {
+  min-height: 44px;
+  padding: 0 10px;
+  color: #007aff;
+  font-size: 17px;
+}
+
+.tag-sheet-bar .tag-sheet-done {
+  font-weight: 600;
+}
+
+.tag-sheet-bar h2 {
+  flex: 1;
+  margin: 0;
+  text-align: center;
+  font-size: 17px;
+}
+
+.tag-sheet-title {
+  margin: 0;
+  padding: 0 16px 6px;
+  color: #6c6c70;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The tag tokens: at most about three lines, then they scroll. */
+.tag-sheet-tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px 12px 8px;
+  max-height: 96px;
+  overflow-y: auto;
+}
+
+.tag-sheet .tag-sheet-token {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 10px 0 12px;
+  border-radius: 17px;
+  background: #e5f0ff;
+  color: #007aff;
+  font-size: 15px;
+}
+
+.tag-sheet-token svg {
+  width: 10px;
+  height: 10px;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.tag-sheet-no-tokens {
+  padding: 6px 4px;
+  color: #8e8e93;
+  font-size: 15px;
+}
+
+/* The list scrolls on its own; contain keeps the book page underneath from scrolling along. */
+.tag-sheet-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #fff;
+}
+
+/* 56px rows, the whole row is the tap target. */
+.tag-sheet .tag-sheet-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 16px;
+  border-bottom: 0.5px solid #d1d1d6;
+  text-align: left;
+  font-size: 17px;
+}
+
+.tag-sheet-row-tag {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tag-sheet-row-count {
+  color: #8e8e93;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The tick: an empty circle, filled blue with a white check mark when ticked. */
+.tag-sheet-tick {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 13px;
+  border: 1.5px solid #c7c7cc;
+  box-sizing: border-box;
+}
+
+.tag-sheet-row-ticked .tag-sheet-tick {
+  background: #007aff;
+  border-color: #007aff;
+}
+
+.tag-sheet-row-ticked .tag-sheet-tick::after {
+  content: '';
+  width: 6px;
+  height: 11px;
+  border: solid #fff;
+  border-width: 0 2.5px 2.5px 0;
+  transform: translateY(-1px) rotate(45deg);
+}

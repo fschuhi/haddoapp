@@ -3,6 +3,8 @@ import './App.css'
 import { formatLocation } from './format.js'
 import { matchesFilter } from './filter.js'
 import BookPage from './BookPage.jsx'
+import TagSheet from './TagSheet.jsx'
+import { countTags, sortTagCounts } from './tagSheet.js'
 import { booksUrl } from './booksUrl.js'
 
 // The app is read-only: everything it shows comes from haddolib, by default from
@@ -19,6 +21,9 @@ export default function App() {
   // null = no book page open. The id, not the book: after a reload, the book page
   // then shows the book from the new list.
   const [selectedBookId, setSelectedBookId] = useState(null)
+  // The tag sheet: whether it is up, and the tags ticked in it right now
+  const [tagSheetOpen, setTagSheetOpen] = useState(false)
+  const [tickedTags, setTickedTags] = useState([])
 
   // Load the books when the page opens, and again each time the app comes back to
   // the front (visibilitychange): an app started from the home screen has no
@@ -66,6 +71,21 @@ export default function App() {
   const countText =
     filterText.trim() === '' ? books.length : `${matchingBooks.length} von ${books.length}`
 
+  // All tags with their counts, for the tag sheet; counted again on every render, fast enough too.
+  const tagCounts = sortTagCounts(countTags(books), 'name')
+
+  // Opening the tag sheet starts the ticks from the book's tags.
+  function openTagSheet() {
+    setTickedTags(selectedBook.tags)
+    setTagSheetOpen(true)
+  }
+
+  function toggleTag(tag) {
+    setTickedTags((ticked) =>
+      ticked.includes(tag) ? ticked.filter((other) => other !== tag) : [...ticked, tag]
+    )
+  }
+
   return (
     <main>
       <h1>Unsere Bücher ({countText})</h1>
@@ -104,7 +124,22 @@ export default function App() {
         ))}
       </ul>
       {/* Drawn over the grid; the grid stays underneath, so closing returns to the same place */}
-      {selectedBook && <BookPage book={selectedBook} onClose={() => setSelectedBookId(null)} />}
+      {selectedBook && (
+        <BookPage
+          book={selectedBook}
+          onClose={() => setSelectedBookId(null)}
+          onEditTags={openTagSheet}
+        />
+      )}
+      {/* Always drawn, so it keeps its scroll position; only up while a book page is open */}
+      <TagSheet
+        open={tagSheetOpen && selectedBook !== null}
+        book={selectedBook}
+        tagCounts={tagCounts}
+        tickedTags={tickedTags}
+        onToggleTag={toggleTag}
+        onClose={() => setTagSheetOpen(false)}
+      />
     </main>
   )
 }

@@ -47,6 +47,7 @@ src/format.js
 src/main.jsx
 src/swipe.js
 src/tagSheet.js
+src/TagSheet.jsx
 
 ### --- Tests and fixtures data ---
 ## src
