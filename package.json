@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Read-only browser for our home library, for the iPhone",
+  "description": "Browser for our home library, for the iPhone; it also sets a book's tags",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

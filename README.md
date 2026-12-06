@@ -55,11 +55,15 @@ haddoapp shows the books catalogued in `haddolib` as a grid of covers in shelf o
 
 ```mermaid
 flowchart LR
-    live[("haddolib database (live)")] -- "manual copy" --> copy[("data/haddolib-copy.db")]
-    copy -- "make export-books in haddolib" --> json["public/books.json"]
-    json -- "loaded when the page opens" --> app["React app (src/App.jsx)"]
+    db[("haddolib database: on the NAS; on the Mac data/haddolib-copy.db")] --- server["haddolib's server"]
+    server -- "GET api/books, at start and on coming back to the front" --> app["React app (src/App.jsx)"]
+    app -- "PUT api/book-tags, from the tag sheet" --> server
+    db -- "make export-books in haddolib, from the Mac's copy" --> json["public/books.json"]
+    json -- "only with ?from=file" --> app
     images["cover images: covers/ and photos/"] -- "one img per book" --> app
 ```
+
+The server reads and writes the database; the app never touches it directly. On the Mac, `make serve` in `haddolib` runs the server on `data/haddolib-copy.db`, a copy, so tags set during development never reach the live database.
 
 ### One app, two places
 
