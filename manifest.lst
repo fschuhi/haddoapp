@@ -46,6 +46,7 @@ src/filter.js
 src/format.js
 src/main.jsx
 src/swipe.js
+src/tagSheet.js
 
 ### --- Tests and fixtures data ---
 ## src
@@ -54,6 +55,7 @@ src/booksUrl.test.js
 src/filter.test.js
 src/format.test.js
 src/swipe.test.js
+src/tagSheet.test.js
 
 ### --- Data ---
 #data/haddolib-copy.db

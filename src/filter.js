@@ -5,7 +5,8 @@
 // - NFC, so a "ü" stored as "u" plus a separate dots character still matches the
 //   one-character "ü" that the iPhone keyboard types. books.json uses the one-character
 //   form today; this keeps the filter working should another source deliver the other.
-function comparable(text) {
+// Exported for the tag sheet's search (tagSheet.js), so both searches compare text the same way.
+export function comparable(text) {
   return text.normalize('NFC').toLowerCase()
 }
 
