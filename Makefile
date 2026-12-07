@@ -1,6 +1,6 @@
 # haddoapp - Makefile
-# Read-only book browser for the iPhone (React + Vite), fed by a books.json
-# that haddolib writes into public/ (make export-books there).
+# Book browser for the iPhone (React + Vite). It reads the books from haddolib's server, or from a books.json
+# that haddolib writes into public/ (make export-books there), and writes back only tags.
 # Wraps npm commands for JavaScript.
 
 # --- Node.js Variables ---

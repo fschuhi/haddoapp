@@ -4,7 +4,7 @@
 
 A browser for our home library, on the iPhone, in the home network only. The one thing it changes is a book's tags.
 
-haddoapp shows the books catalogued in `haddolib` as a grid of covers in shelf order, with location and tags below each cover. It reads the books from `haddolib`'s server (or from an export), and writes back only a book's tags, through that server.
+haddoapp shows the books catalogued in `haddolib` as a grid of covers in shelf order, with location and tags below each cover. It reads the books from `haddolib`'s server (or from an export).
 
 ---
 
@@ -23,7 +23,7 @@ haddoapp shows the books catalogued in `haddolib` as a grid of covers in shelf o
 ## Vision and Core Philosophy
 
 - Browse the library on the phone the way you walk along the shelves: covers side by side, in shelf order.
-- Cataloguing (bulk import, scanning) happens in `haddolib`, with its Excel frontend. haddoapp shows the result; tags can also be set on the phone, through `haddolib`'s server.
+- Cataloguing (bulk import, scanning) happens in `haddolib`, with its Excel frontend. haddoapp shows the result; tags are the one thing set on the phone, see [What the app writes](#what-the-app-writes).
 - An update is small: copy the database, export, copy one file.
 - Home network only: no accounts, nothing exposed to the internet.
 - This repo is public. It holds code, structure and invented examples, never data about the real library (see [Data files](#data-files)).
@@ -42,8 +42,24 @@ haddoapp shows the books catalogued in `haddolib` as a grid of covers in shelf o
   - the tags in bold, if any
 - Above the grid, a filter field: every typed word must appear in the title, the authors or a tag, also inside a longer word ("physik" finds "Astrophysik"); upper and lower case are ignored. The heading shows how many books match. The field scrolls away with the heading.
 - Covers are loaded lazily: the browser only fetches those near the visible part of the page.
-- Tap a book to open its book page, over the grid: the cover at the top, fitted into 60% of the screen height, then one row for each entry of `ROW_DEFINITIONS` in `src/bookPageRows.js`: Titel, Autoren, Verlag (`publisher, date_published`), Seiten, Einband, Sprache, ISBN, Ort, Tags, Notiz (`book_note`), then the workflow fields `book_status`, `revision_source`, `revision_comment`, `cover_source` and `cover_status`, with the field name as caption. A workflow field shows only when its value is not one of its usual values in `DEFAULT_VALUES` (e.g. `cover_status` other than `beautiful`). Empty rows are left out, so a book with little information shows few rows. Below the rows, over the full width: the synopsis ("Beschreibung"), if the book has a `synopsis_file`. It is loaded when the book page opens and shown as HTML: `synopsisHtml` in `src/format.js` keeps the few tags ISBNdb uses, shows any other `<` as text and turns line breaks into `<br>`. The row "Ort" spells out room, rack, box and position as they are in the database, e.g. `Magazin, rack 01, box 03 (7)`; a book without a room shows it in red, as `room missing! rack 01, box 03 (7)`. Swipe right or tap "Schließen" to close it; the grid is back where it was.
-- On the book page, "Tags bearbeiten" (right below the rows) opens the tag sheet (`src/TagSheet.jsx`), which slides up over the book page: the ticked tags as tag tokens at the top (each with an x that unticks it), a search field with its own x, a switch "A-Z" / "Anzahl", and every tag as a row (44 px, the whole row the tap target) with its number of books and a tick on the right. The numbers are counted from the loaded books. Hash tags (starting with "#") come first in both orders. In A-Z order without search text, letter headings stay pinned at the top while their letter scrolls by (Ä under A), and the A-Z strip on the right edge makes the list jump to the letter under the finger. If no tag equals the search text (upper and lower case ignored), the new-tag row at the end creates it on a second tap; a comma is refused. "Fertig" sends changed tags to `PUT /api/book-tags` (`src/saveTags.js`) and shows them as the server stored them; if that fails, the tag sheet stays open with its ticks and a message, and on 409 the ticks start again from the book's current tags. "Abbrechen" asks before it throws changes away. App draws the tag sheet all the time, hidden while closed, so it keeps its list position from one book to the next; after a search, the list returns to where it was.
+- Tap a book to open its book page, over the grid:
+  - the cover at the top, fitted into 60% of the screen height
+  - one row for each entry of `ROW_DEFINITIONS` in `src/bookPageRows.js`: Titel, Autoren, Verlag (`publisher, date_published`), Seiten, Einband, Sprache, ISBN, Ort, Tags, Notiz (`book_note`), then the workflow fields `book_status`, `revision_source`, `revision_comment`, `cover_source` and `cover_status`, with the field name as caption.
+    - A workflow field shows only when its value is not one of its usual values in `DEFAULT_VALUES` (e.g. `cover_status` other than `beautiful`).
+    - Empty rows are left out, so a book with little information shows few rows.
+    - The row "Ort" spells out room, rack, box and position as they are in the database, e.g. `Magazin, rack 01, box 03 (7)`; a book without a room shows it in red, as `room missing! rack 01, box 03 (7)`.
+  - Below the rows, over the full width: the synopsis ("Beschreibung"), if the book has a `synopsis_file`.
+    - It is loaded when the book page opens and shown as HTML: `synopsisHtml` in `src/format.js` keeps the few tags ISBNdb uses, shows any other `<` as text and turns line breaks into `<br>`.
+  - Swipe right or tap "Schließen" to close it; the grid is back where it was.
+- On the book page, "Tags bearbeiten" (right below the rows) opens the tag sheet (`src/TagSheet.jsx`), which slides up over the book page:
+  - the ticked tags as tag tokens at the top (each with an x that unticks it), a search field with its own x, a switch "A-Z" / "Anzahl", and every tag as a row (44 px, the whole row the tap target) with its number of books and a tick on the right.
+    - The numbers are counted from the loaded books.
+  - Hash tags (starting with "#") come first in both orders.
+  - In A-Z order without search text, letter headings stay pinned at the top while their letter scrolls by (Ä under A), and the A-Z strip on the right edge makes the list jump to the letter under the finger.
+  - If no tag equals the search text (upper and lower case ignored), the new-tag row at the end creates it on a second tap; a comma is refused.
+  - "Fertig" saves the changed tags (see [What the app writes](#what-the-app-writes)) and shows them as the server stored them; if that fails, the tag sheet stays open with its ticks and a message, and on 409 the ticks start again from the book's current tags.
+  - "Abbrechen" asks before it throws changes away.
+  - App draws the tag sheet all the time, hidden while closed, so it keeps its list position from one book to the next; after a search, the list returns to where it was.
 - The page does not sway sideways: the grid scrolls straight up and down.
 - The position is a hint, not a fact: books get put back into their box in a different order.
 
@@ -63,7 +79,9 @@ flowchart LR
     images["cover images: covers/ and photos/"] -- "one img per book" --> app
 ```
 
-The server reads and writes the database; the app never touches it directly. On the Mac, `make serve` in `haddolib` runs the server on `data/haddolib-copy.db`, a copy, so tags set during development never reach the live database.
+### What the app writes
+
+The app changes one thing: a book's tags. The tag sheet sends them with `PUT /api/book-tags` to `haddolib`'s server (`src/saveTags.js`), and the server stores them in the database. The app never touches the database itself, and it writes nothing else: no title, location or note. On the Mac, `make serve` in `haddolib` runs the server on `data/haddolib-copy.db`, a copy, so tags set during development never reach the live database.
 
 ### One app, two places
 
@@ -101,6 +119,7 @@ flowchart LR
     main --> app["src/App.jsx (loads the books, draws the grid)"]
     app --> fmt["src/format.js (formatLocation)"]
     app --> flt["src/filter.js (matchesFilter)"]
+    app --> url["src/booksUrl.js (booksUrl)"]
     app --> page["src/BookPage.jsx (the book page)"]
     page --> rows["src/bookPageRows.js (bookPageRows)"]
     page --> swipe["src/swipe.js (isSwipeRight)"]
@@ -119,7 +138,7 @@ A list with one object per book, in shelf order. `haddolib` writes it into `publ
 
 ## Relation to sibling projects
 
-- **`haddolib`**: catalogues the books in a SQLite database, with an Excel frontend (PyXLL). It owns the database and the cover images, and it writes `books.json` from a copy of the database, never the live one. haddoapp never reads or writes the database itself: it reads the books through `haddolib`'s server (or `books.json`), and writes a book's tags only through `PUT /api/book-tags`.
+- **`haddolib`**: catalogues the books in a SQLite database, with an Excel frontend (PyXLL). It owns the database and the cover images, and it writes `books.json` from a copy of the database, never the live one. haddoapp never reads or writes the database itself: it reads the books through `haddolib`'s server (or `books.json`); what it writes is described in [What the app writes](#what-the-app-writes).
 
 ---
 
@@ -165,7 +184,7 @@ Updating the data:
 
 1. With Excel closed, copy the live `haddolib` database to `data/haddolib-copy.db`.
 2. In `haddolib`: `make export-books` writes `public/books.json` here. A book gets a `synopsis_file` if `haddolib`'s `data/synopses/` holds a non-empty `<isbn13>.txt` for it.
-3. With `docker` open in the Finder: `make deploy` builds the app and copies it with `books.json` to the NAS (`NAS_APP=...` for another folder). If haddolib has new covers, photos or synopses, copy them to the NAS first with `rsync -rt`, as in the first-time setup. Then swipe haddoapp away in the iPhone's app switcher and open it again; in Safari, pull the page down instead. Without the swipe, iOS often just brings back the paused app with the old page.
+3. With `docker` open in the Finder: `make deploy` builds the app and copies it with `books.json` to the NAS (`NAS_APP=...` for another folder). If haddolib has new covers, photos or synopses, copy them to the NAS first with `rsync -rt`, as in the first-time setup. Then, if the app code changed, swipe haddoapp away in the iPhone's app switcher and open it again (in Safari, pull the page down instead): without the swipe, iOS often just brings back the paused app with its old code. A change in the books alone needs no swipe, because the app asks the server again each time it comes back to the front.
 
 On the iPhone: the phone must be in the home network (an address `192.168.178.x`, Settings -> WLAN -> (i) -> IP-Adresse). From the guest Wi-Fi the NAS cannot be reached: the home-screen app stays black, and Safari says the server no longer answers. iOS may join the guest network by itself, so switch off "Automatisch verbinden" for it there.
 
