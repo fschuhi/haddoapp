@@ -16,12 +16,18 @@ const BOOKS_URL = booksUrl(window.location.search)
 // The books as a promise. cache: 'no-cache' makes the browser ask the server whether the
 // books have changed (cheap when they have not). Without it, nginx's plain Last-Modified and
 // ETag headers let Safari reuse a stored copy, and the home-screen app kept showing old data
-// after a deploy.
+// after a deploy. If loading fails, the error's message is the one the page shows: with the
+// error code if one came (e.g. 502 from nginx), without one if no server answered at all.
 function fetchBooks() {
-  return fetch(BOOKS_URL, { cache: 'no-cache' }).then((response) => {
-    if (!response.ok) throw new Error(`${BOOKS_URL}: ${response.status}`)
-    return response.json()
-  })
+  return fetch(BOOKS_URL, { cache: 'no-cache' }).then(
+    (response) => {
+      if (!response.ok) throw new Error(`Bücher konnten nicht geladen werden (${response.status})`)
+      return response.json()
+    },
+    () => {
+      throw new Error('Bücher konnten nicht geladen werden')
+    }
+  )
 }
 
 export default function App() {
@@ -65,7 +71,7 @@ export default function App() {
   // A failed reload (e.g. the NAS not reachable) keeps the books already shown;
   // the error only replaces the page while there are no books yet.
   if (!books) {
-    if (error) return <p className="message">Bücher konnten nicht geladen werden ({error})</p>
+    if (error) return <p className="message">{error}</p>
     return <p className="message">Lade Bücher...</p>
   }
 
