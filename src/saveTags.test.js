@@ -55,25 +55,33 @@ describe('saveBookTags', () => {
 
   test("no connection: kind 'offline'", async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Load failed')))
-    await expect(saveBookTags(withIsbn, [], [])).rejects.toMatchObject({ kind: 'offline' })
+    await expect(saveBookTags(withIsbn, [], [])).rejects.toMatchObject({
+      kind: 'offline',
+      message: 'Keine Verbindung zum Server',
+    })
   })
 
   test("409: kind 'changed'", async () => {
     serverAnswers(409, { detail: 'tags changed' })
-    await expect(saveBookTags(withIsbn, [], [])).rejects.toMatchObject({ kind: 'changed' })
+    await expect(saveBookTags(withIsbn, [], [])).rejects.toMatchObject({
+      kind: 'changed',
+      message: 'Die Tags wurden inzwischen geändert, hier sind die aktuellen (409)',
+    })
   })
 
-  test("400: kind 'refused', with the server's reason", async () => {
-    serverAnswers(400, { detail: "Tag name contains a comma: 'a, b'" })
-    const error = await saveBookTags(withIsbn, [], ['a, b']).catch((caught) => caught)
-    expect(error.kind).toBe('refused')
-    expect(error.message).toContain('contains a comma')
-  })
-
-  test("an error page without JSON: kind 'refused', with the status", async () => {
-    serverAnswers(502)
-    const error = await saveBookTags(withIsbn, [], []).catch((caught) => caught)
-    expect(error.kind).toBe('refused')
-    expect(error.message).toContain('502')
+  // The server's reason ({ detail }) is not shown, so these answers may or may not carry one.
+  test.each([
+    [404, { detail: '0 books with isbn13 ...' }, 'Buch nicht (mehr?) gefunden (404)'],
+    [500, undefined, 'Server-Fehler (500)'],
+    [502, undefined, 'Server antwortet nicht (502)'],
+    [504, undefined, 'Server antwortet nicht schnell genug (504)'],
+    [400, { detail: "Tag name contains a comma: 'a, b'" }, 'Unbekannter Fehler (400)'],
+    [422, { detail: [{ msg: 'Field required' }] }, 'Unbekannter Fehler (422)'],
+  ])("%i: kind 'error-code'", async (status, body, message) => {
+    serverAnswers(status, body)
+    await expect(saveBookTags(withIsbn, [], [])).rejects.toMatchObject({
+      kind: 'error-code',
+      message,
+    })
   })
 })

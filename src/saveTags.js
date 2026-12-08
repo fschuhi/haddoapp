@@ -5,7 +5,7 @@ export const BOOK_TAGS_URL = 'api/book-tags'
 // Why saving failed, with the message the tag sheet shows. kind is one of:
 // - 'offline': no answer at all (no connection to the Mac or the NAS)
 // - 'changed': the book's tags changed since the tag sheet opened (409): reload, tick again
-// - 'refused': any other refusal, e.g. a comma in a tag (400), with the server's reason
+// - 'error-code': any other error code, from haddolib's server or from nginx (or Vite) in between
 export class SaveTagsError extends Error {
   constructor(kind, message) {
     super(message)
@@ -20,8 +20,19 @@ export function bookTagsRequest(book, tagsBefore, tags) {
   return { ...key, tags_before: tagsBefore, tags }
 }
 
+// The message for each error code that has one of its own; any other code is an unknown error.
+// The server's own reason (JSON { detail }) is not shown: it is English, and the codes say enough.
+const STATUS_MESSAGES = {
+  404: 'Buch nicht (mehr?) gefunden (404)', // no book with this key in the server's database
+  409: 'Die Tags wurden inzwischen geändert, hier sind die aktuellen (409)',
+  500: 'Server-Fehler (500)', // a bug in the server; on the Mac also Vite while make serve is down
+  502: 'Server antwortet nicht (502)', // nginx is reached, haddolib's server is not
+  // nginx gave up waiting; the server may still have stored the tags, which a second "Fertig" shows
+  504: 'Server antwortet nicht schnell genug (504)',
+}
+
 // Sends the tags. Returns the book's tags as the server stored them (an existing tag keeps its
-// first spelling); throws a SaveTagsError if they were not saved.
+// first spelling); throws a SaveTagsError if the server did not confirm them.
 export async function saveBookTags(book, tagsBefore, tags) {
   let response
   try {
@@ -31,24 +42,11 @@ export async function saveBookTags(book, tagsBefore, tags) {
       body: JSON.stringify(bookTagsRequest(book, tagsBefore, tags)),
     })
   } catch {
-    throw new SaveTagsError('offline', 'Nicht gespeichert: keine Verbindung zum Server')
-  }
-  if (response.status === 409) {
-    throw new SaveTagsError(
-      'changed',
-      'Die Tags wurden inzwischen geändert. Hier sind die aktuellen, bitte nochmal ankreuzen.'
-    )
+    throw new SaveTagsError('offline', 'Keine Verbindung zum Server')
   }
   if (!response.ok) {
-    // haddolib's refusals carry their reason as JSON { detail }; a proxy's error page does not.
-    const detail = await response
-      .json()
-      .then((body) => body.detail)
-      .catch(() => null)
-    throw new SaveTagsError(
-      'refused',
-      `Nicht gespeichert: ${detail ?? `Fehler ${response.status}`}`
-    )
+    const message = STATUS_MESSAGES[response.status] ?? `Unbekannter Fehler (${response.status})`
+    throw new SaveTagsError(response.status === 409 ? 'changed' : 'error-code', message)
   }
   return (await response.json()).tags
 }
