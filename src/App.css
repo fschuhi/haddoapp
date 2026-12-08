@@ -37,6 +37,17 @@ h1 {
   padding: 12px;
 }
 
+/* Why loading the books failed, shown while the app has no books yet: red on light red,
+   like .tag-sheet-error. */
+.load-error {
+  margin: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fdecea;
+  color: #c00;
+  font-size: 14px;
+}
+
 /* Covers side by side, like a shelf: as many columns as fit, each at least
    110px wide. On the iPhone that gives three per row. */
 .shelf {

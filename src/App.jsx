@@ -71,7 +71,12 @@ export default function App() {
   // A failed reload (e.g. the NAS not reachable) keeps the books already shown;
   // the error only replaces the page while there are no books yet.
   if (!books) {
-    if (error) return <p className="message">{error}</p>
+    if (error)
+      return (
+        <p className="load-error" role="alert">
+          {error}
+        </p>
+      )
     return <p className="message">Lade Bücher...</p>
   }
 
