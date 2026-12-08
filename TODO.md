@@ -15,6 +15,7 @@
 ## On the NAS (roadmap step 2)
 
 - A name instead of the address in Safari's address bar, e.g. `haddolib` or `haddolib:8080`. _Needs investigation_
+- **Connect `docker` from `make deploy`.** macOS drops the SMB connection to the NAS after a while (sleep, a network change), and `make deploy` then stops with "NAS not connected". Let the target connect the share itself when `/Volumes/docker` is missing: `osascript -e 'mount volume "smb://192.168.178.137/docker"'` uses the password from the Keychain and waits until the share is there. The same for `make deploy-server` in `haddolib`.
 
 ## Book details
 
@@ -28,7 +29,7 @@
 
 ## Tagging from the phone (roadmap step 5)
 
-- **The tag sheet's error messages in action.** See "keine Verbindung", the 409 and a refusal on the phone. On the Mac, with `make serve` down, Vite answers in its place, so the message says "Fehler 500" instead of "keine Verbindung zum Server"; on the NAS nginx would answer 502. Decide whether such a 5xx should also say "keine Verbindung".
+- ~~**The tag sheet's error messages in action.**~~ -- done 2026-12-08: all seen on the iPhone against the NAS. A 5xx does not say "keine Verbindung": each code has its own short message (`STATUS_MESSAGES` in `src/saveTags.js`), every other code is "Unbekannter Fehler", the server's English reason is no longer shown, and the load error shows only the code, in a red box. The table of all codes: README, "Error messages".
 - **Last used tags on top.** After Christmas.
 
 ## Easier to use (roadmap step 6)

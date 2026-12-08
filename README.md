@@ -83,6 +83,34 @@ flowchart LR
 
 The app changes one thing: a book's tags. The tag sheet sends them with `PUT /api/book-tags` to `haddolib`'s server (`src/saveTags.js`), and the server stores them in the database. The app never touches the database itself, and it writes nothing else: no title, location or note. On the Mac, `make serve` in `haddolib` runs the server on `data/haddolib-copy.db`, a copy, so tags set during development never reach the live database.
 
+### Error messages
+
+The same table is in `haddolib`'s README (section 5.5); the two are kept the same. When saving fails, the tag sheet stays open with its ticks, and the message shows in red below its title. When loading the books fails, the message replaces the page, but only while the app has no books yet; otherwise the grid keeps the books it has. The messages are written in `src/saveTags.js` (`STATUS_MESSAGES`) and in `fetchBooks` in `src/App.jsx`.
+
+Saving tags ("Fertig" in the tag sheet):
+
+| Code      | Who answers     | Reason                                                                                                                            | Message on the phone                                                                                            |
+| --------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| none      | nobody          | the phone reaches no server: airplane mode, guest Wi-Fi, NAS off                                                                  | Keine Verbindung zum Server                                                                                     |
+| 409       | `server.py`     | the book's tags changed since the tag sheet opened (another device saved in between)                                              | Die Tags wurden inzwischen geändert, hier sind die aktuellen (409); the ticks start again from the current tags |
+| 404       | `server.py`     | no book with this `isbn13` (or `cover_ref`) in the database, e.g. a book the last push did not include                            | Buch nicht (mehr?) gefunden (404)                                                                               |
+| 500       | `server.py`     | a bug or an unexpected error in the server, e.g. a database it cannot open                                                        | Server-Fehler (500)                                                                                             |
+| 500       | Vite (Mac only) | during development, `make serve` in `haddolib` is not running                                                                     | Server-Fehler (500)                                                                                             |
+| 502       | nginx           | nginx is reached, `server.py` is not: stopped, crashed, or restarted at a new address (then restart the container `haddoapp` too) | Server antwortet nicht (502)                                                                                    |
+| 504       | nginx           | `server.py` takes the request but does not answer within 60 seconds; it may still store the tags, which a second "Fertig" shows   | Server antwortet nicht schnell genug (504)                                                                      |
+| 400       | `server.py`     | a tag name contains a comma; cannot happen from the app, which refuses the comma itself                                           | Unbekannter Fehler (400)                                                                                        |
+| 422       | `server.py`     | the request body has the wrong shape; cannot happen from the app                                                                  | Unbekannter Fehler (422)                                                                                        |
+| any other | --              | --                                                                                                                                | Unbekannter Fehler (code)                                                                                       |
+
+Loading the books (the grid):
+
+| Code     | Who answers                | Reason   | Message on the phone                       |
+| -------- | -------------------------- | -------- | ------------------------------------------ |
+| none     | nobody                     | as above | Bücher konnten nicht geladen werden        |
+| any code | nginx, `server.py` or Vite | as above | Bücher konnten nicht geladen werden (code) |
+
+A 4xx means `server.py` is running and refuses this one request. A 5xx means something between the phone and the database is broken: 502 and 504 come from nginx, 500 from `server.py` (or from Vite on the Mac).
+
 ### One app, two places
 
 The app finds `books.json`, `covers/` and `photos/` in the folder it is served from: all its paths are relative. Each machine arranges that these three are there.
@@ -139,6 +167,7 @@ A list with one object per book, in shelf order. `haddolib` writes it into `publ
 ## Relation to sibling projects
 
 - **`haddolib`**: catalogues the books in a SQLite database, with an Excel frontend (PyXLL). It owns the database and the cover images, and it writes `books.json` from a copy of the database, never the live one. haddoapp never reads or writes the database itself: it reads the books through `haddolib`'s server (or `books.json`); what it writes is described in [What the app writes](#what-the-app-writes).
+- **`GLOSSARY.md`**: the databases and servers of both projects, each named by its file or program and its place. The same file is in `haddolib`.
 
 ---
 
