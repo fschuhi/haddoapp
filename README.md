@@ -1,6 +1,6 @@
 # haddoapp
 
-> ⚠️ **NO PORT FORWARDING -- DANGEROUS.** The server has no password: anyone who reaches port 8080 or 8081 can read the whole catalogue and replace the database (`PUT /api/database`). Never forward these ports in the router. From outside the home network, always connect through a VPN into the home network.
+> ⚠️ **NO PORT FORWARDING -- DANGEROUS.** Neither nginx nor `server.py` on the NAS asks for a password: anyone who reaches port 8080 or 8081 can read the whole catalogue and replace the database (`PUT /api/database`). Never forward these ports in the router. From outside the home network, always connect through a VPN into the home network.
 
 A browser for our home library, on the iPhone, in the home network only. The one thing it changes is a book's tags.
 
