@@ -10,9 +10,6 @@
 *.sqlite
 *.sqlite3
 
-# The extract the app loads (titles, authors, locations of our books)
-/public/books.json
-
 # Cover images, should they ever be linked or copied into the app for development
 /public/covers
 /public/photos

@@ -1,4 +1,4 @@
-// Display helpers: turn values from books.json into the text the page shows.
+// Display helpers: turn values from api/books into the text the page shows.
 
 // Shown in place of a missing part, so "01 / - (3)" still reads as rack / box (position).
 const MISSING = '-'

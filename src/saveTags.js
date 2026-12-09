@@ -1,5 +1,5 @@
 // Saving a book's tags: PUT api/book-tags on haddolib's server, which stores them and records the
-// change in its tag log. A relative address, like api/books (booksUrl.js).
+// change in its tag log. A relative address, like api/books (App.jsx).
 export const BOOK_TAGS_URL = 'api/book-tags'
 
 // Why saving failed, with the message the tag sheet shows. kind is one of:

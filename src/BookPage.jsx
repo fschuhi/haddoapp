@@ -6,7 +6,7 @@ import { synopsisHtml } from './format.js'
 // The book page: one book over the whole screen, above the grid. The cover at the top,
 // then the rows (see bookPageRows.js), the synopsis if the book has one, then the close button.
 // App draws it while a book is selected and gives it three props:
-// - book: the tapped book, an object from books.json
+// - book: the tapped book, an object from api/books
 // - onClose: called by the close button or a swipe to the right; App then removes the book page
 // - onEditTags: called by the "Tags bearbeiten" button; App then opens the tag sheet
 export default function BookPage({ book, onClose, onEditTags }) {

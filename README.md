@@ -4,7 +4,7 @@
 
 A browser for our home library, on the iPhone, in the home network only. The one thing it changes is a book's tags.
 
-haddoapp shows the books catalogued in `haddolib` as a grid of covers in shelf order, with location and tags below each cover. It reads the books from `haddolib`'s server (or from an export).
+haddoapp shows the books catalogued in `haddolib` as a grid of covers in shelf order, with location and tags below each cover. It reads the books from `haddolib`'s server.
 
 ---
 
@@ -24,7 +24,7 @@ haddoapp shows the books catalogued in `haddolib` as a grid of covers in shelf o
 
 - Browse the library on the phone the way you walk along the shelves: covers side by side, in shelf order.
 - Cataloguing (bulk import, scanning) happens in `haddolib`, with its Excel frontend. haddoapp shows the result; tags are the one thing set on the phone, see [What the app writes](#what-the-app-writes).
-- An update is small: copy the database, export, copy one file.
+- An update is small: `make sync` in `haddolib`.
 - Home network only: no accounts, nothing exposed to the internet.
 - This repo is public. It holds code, structure and invented examples, never data about the real library (see [Data files](#data-files)).
 
@@ -74,8 +74,6 @@ flowchart LR
     db[("haddolib database: on the NAS; on the Mac data/haddolib-copy.db")] --- server["haddolib's server"]
     server -- "GET api/books, at start and on coming back to the front" --> app["React app (src/App.jsx)"]
     app -- "PUT api/book-tags, from the tag sheet" --> server
-    db -- "make export-books in haddolib, from the Mac's copy" --> json["public/books.json"]
-    json -- "only with ?from=file" --> app
     images["cover images: covers/ and photos/"] -- "one img per book" --> app
 ```
 
@@ -113,23 +111,22 @@ A 4xx means `server.py` is running and refuses this one request. A 5xx means som
 
 ### One app, two places
 
-The app finds `books.json`, `covers/` and `photos/` in the folder it is served from: all its paths are relative. Each machine arranges that these three are there.
+The app finds `covers/`, `photos/` and `synopses/` in the folder it is served from: all its paths are relative. Each machine arranges that these three are there.
 
-Where the books come from: by default from `haddolib`'s server at `api/books`, also a relative path (on the NAS, nginx passes it on to the server; on the Mac, `make dev` passes it on to `make serve`). With `?from=file` at the end of the address, the app loads `books.json` instead (`src/booksUrl.js`). It loads the books again each time it comes back to the front, so an app started from the home screen shows what the database holds now, without being swiped away.
+Where the books come from: from `haddolib`'s server at `api/books`, also a relative path (on the NAS, nginx passes it on to the server; on the Mac, `make dev` passes it on to `make serve`). It loads the books again each time it comes back to the front, so an app started from the home screen shows what the database holds now, without being swiped away.
 
 ```mermaid
 flowchart TB
     subgraph mac ["Mac: development (make dev)"]
         vite["Vite dev server, port 3000"] --> src["src/ (the app code)"]
         vite --> pub["public/"]
-        pub --> bj1["books.json"]
         pub --> c1["covers: symlink to the haddolib covers folder"]
         pub --> p1["photos: symlink to the haddolib photos folder"]
         pub --> s1["synopses: symlink to the haddolib synopses folder"]
     end
     subgraph nas ["NAS: home network (make deploy)"]
         nginx["nginx in the Docker container haddoapp, port 8080"] --> app["docker/haddoapp/"]
-        app --> bj2["index.html, assets/, books.json"]
+        app --> bj2["index.html, assets/"]
         nginx --> c2["covers: read-only mount of docker/haddolib/covers"]
         nginx --> p2["photos: read-only mount of docker/haddolib/photos"]
         nginx --> s2["synopses: read-only mount of docker/haddolib/synopses"]
@@ -147,7 +144,6 @@ flowchart LR
     main --> app["src/App.jsx (loads the books, draws the grid)"]
     app --> fmt["src/format.js (formatLocation)"]
     app --> flt["src/filter.js (matchesFilter)"]
-    app --> url["src/booksUrl.js (booksUrl)"]
     app --> page["src/BookPage.jsx (the book page)"]
     page --> rows["src/bookPageRows.js (bookPageRows)"]
     page --> swipe["src/swipe.js (isSwipeRight)"]
@@ -158,15 +154,15 @@ flowchart LR
     html --> icon["src/assets/apple-touch-icon.png (home-screen icon)"]
 ```
 
-### `books.json`
+### `api/books`
 
-A list with one object per book, in shelf order. `haddolib` writes it into `public/` (`make export-books` there). `haddolib`'s server sends the same list at `api/books`. Its fields, the rule for `cover_file` and an invented example are in `haddolib`'s README, section 5.5: what `books.json` contains is `haddolib`'s promise to the app.
+A list with one object per book, in shelf order, sent by `haddolib`'s server. Its fields, the rule for `cover_file` and an invented example are in `haddolib`'s README, section 5.5: what `api/books` sends is `haddolib`'s promise to the app.
 
 ---
 
 ## Relation to sibling projects
 
-- **`haddolib`**: catalogues the books in a SQLite database, with an Excel frontend (PyXLL). It owns the database and the cover images, and it writes `books.json` from a copy of the database, never the live one. haddoapp never reads or writes the database itself: it reads the books through `haddolib`'s server (or `books.json`); what it writes is described in [What the app writes](#what-the-app-writes).
+- **`haddolib`**: catalogues the books in a SQLite database, with an Excel frontend (PyXLL). It owns the database and the cover images, and its server delivers the books. haddoapp never reads or writes the database itself: it reads the books through `haddolib`'s server; what it writes is described in [What the app writes](#what-the-app-writes).
 - **`GLOSSARY.md`**: the databases and servers of both projects, each named by its file or program and its place. The same file is in `haddolib`.
 
 ---
@@ -174,7 +170,7 @@ A list with one object per book, in shelf order. `haddolib` writes it into `publ
 ## Testing strategy
 
 - `make test` runs the JavaScript tests (Vitest). Test files sit next to the code they test, as `*.test.js`.
-- The tests of what goes into `books.json` are in `haddolib` (`tests/test_app_books.py`).
+- The tests of what goes into `api/books` are in `haddolib` (`tests/test_app_books.py`).
 - The pre-commit hook (husky) runs Prettier on the staged files and then the JavaScript tests.
 
 ---
@@ -183,8 +179,7 @@ A list with one object per book, in shelf order. `haddolib` writes it into `publ
 
 Private, all ignored by git:
 
-- `data/haddolib-copy.db`: the copy of the `haddolib` database that `make export-books` in `haddolib` reads
-- `public/books.json`: the export the app loads with `?from=file`, written by `haddolib`
+- `data/haddolib-copy.db`: the copy of the `haddolib` database that `make serve` in `haddolib` reads, for development
 - `public/covers`, `public/photos`, `public/synopses`: symlinks to these folders of `haddolib` on the Mac
 
 The repo never holds the catalogue or any export of it. Tests and docs work with invented books.
@@ -207,21 +202,23 @@ First-time setup on the NAS, in the shared folder `docker`:
 
 - `haddolib/covers/`, `haddolib/photos/` and `haddolib/synopses/`: copies of these folders of `haddolib`, made from the Mac with `rsync -rt`, e.g. `rsync -rt ~/Projects/haddolib/data/covers/ /Volumes/docker/haddolib/covers/`. During big copies, no Finder window may be open on the destination folder.
 - `haddoapp/`, with three empty folders `covers`, `photos` and `synopses` in it. The container shows the `haddolib` folders there, and it cannot create these folders itself, because it may only read `haddoapp/`.
-- The nginx container `haddoapp` (port 8080) is part of `haddolib`'s Container Manager project: `haddolib`'s `compose.yaml` describes its read-only mounts, and its config `nginx/default.conf` lives in `haddolib` too. Besides serving the app's files, that config sends `Cache-Control: no-cache` for `index.html`, `books.json` and the synopses, so the iPhone picks up a deploy, and it passes every request for `/api/` on to `haddolib`'s server. Setting it up and rebuilding it: `haddolib`'s README, section 6.2.
+- The nginx container `haddoapp` (port 8080) is part of `haddolib`'s Container Manager project: `haddolib`'s `compose.yaml` describes its read-only mounts, and its config `nginx/default.conf` lives in `haddolib` too. Besides serving the app's files, that config sends `Cache-Control: no-cache` for `index.html` and the synopses, so the iPhone picks up a deploy, and it passes every request for `/api/` on to `haddolib`'s server. Setting it up and rebuilding it: `haddolib`'s README, section 6.2.
 
 Updating the data:
 
-1. With Excel closed, copy the live `haddolib` database to `data/haddolib-copy.db`.
-2. In `haddolib`: `make export-books` writes `public/books.json` here. A book gets a `synopsis_file` if `haddolib`'s `data/synopses/` holds a non-empty `<isbn13>.txt` for it.
-3. With `docker` open in the Finder: `make deploy` builds the app and copies it with `books.json` to the NAS (`NAS_APP=...` for another folder). If haddolib has new covers, photos or synopses, copy them to the NAS first with `rsync -rt`, as in the first-time setup. Then, if the app code changed, swipe haddoapp away in the iPhone's app switcher and open it again (in Safari, pull the page down instead): without the swipe, iOS often just brings back the paused app with its old code. A change in the books alone needs no swipe, because the app asks the server again each time it comes back to the front.
+1. If `haddolib` has new covers, photos or synopses, copy them to the NAS first with `rsync -rt`, as in the first-time setup. A book gets a `synopsis_file` if the `synopses` folder on the NAS holds a non-empty `<isbn13>.txt` for it.
+2. In the VM: `make sync` in `haddolib` pulls the tag changes from the NAS into the live database, then sends the live database to the server on the NAS (`haddolib`'s README, section 6.2). A change in the books alone needs no swipe, because the app asks the server again each time it comes back to the front.
+3. For development only: with Excel closed, copy the live `haddolib` database to `data/haddolib-copy.db`, for `make dev` and `make serve`.
+
+Updating the app code: with `docker` open in the Finder, `make deploy` builds the app and copies it to the NAS (`NAS_APP=...` for another folder). Then swipe haddoapp away in the iPhone's app switcher and open it again (in Safari, pull the page down instead): without the swipe, iOS often just brings back the paused app with its old code.
 
 On the iPhone: the phone must be in the home network (an address `192.168.178.x`, Settings -> WLAN -> (i) -> IP-Adresse). From the guest Wi-Fi the NAS cannot be reached: the home-screen app stays black, and Safari says the server no longer answers. iOS may join the guest network by itself, so switch off "Automatisch verbinden" for it there.
 
 Day to day:
 
-- `make dev`: the app on the Mac at `http://localhost:3000`. It loads the books from the server, so `make serve` in `haddolib` has to run too (or add `?from=file` to the address)
+- `make dev`: the app on the Mac at `http://localhost:3000`. It loads the books from the server, so `make serve` in `haddolib` has to run too
 - `make test`: all tests once
-- `make build`: build the app into `dist/`, without `public/`: no `books.json`, no covers.
+- `make build`: build the app into `dist/`, without `public/`: no covers, photos or synopses.
 - `make deploy`: build, copy to the NAS, check every file
 - `make patch`: apply the patches from a session
 - `make commit-hash`, `make filesdump`: start of a session with an LLM

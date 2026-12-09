@@ -6,12 +6,12 @@ import BookPage from './BookPage.jsx'
 import TagSheet from './TagSheet.jsx'
 import { countTags, sameTags, withNewTags } from './tagSheet.js'
 import { saveBookTags } from './saveTags.js'
-import { booksUrl } from './booksUrl.js'
 
-// Everything the app shows comes from haddolib, by default from its server (api/books),
-// with ?from=file from books.json (booksUrl.js). The one thing it writes back is a book's
-// tags, from the tag sheet (saveTags.js).
-const BOOKS_URL = booksUrl(window.location.search)
+// Everything the app shows comes from haddolib's server (api/books), a relative address:
+// on the NAS, nginx passes it on to the server; on the Mac, make dev passes it on to make
+// serve (vite.config.js). The one thing the app writes back is a book's tags, from the tag
+// sheet (saveTags.js).
+const BOOKS_URL = 'api/books'
 
 // The books as a promise. cache: 'no-cache' makes the browser ask the server whether the
 // books have changed (cheap when they have not). Without it, nginx's plain Last-Modified and

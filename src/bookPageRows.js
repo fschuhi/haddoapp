@@ -1,6 +1,6 @@
-// The rows of the book page: one book from books.json as a list of rows, each with a caption:
+// The rows of the book page: one book from api/books as a list of rows, each with a caption:
 // German for the book itself, the field name for the workflow fields. ROW_DEFINITIONS below
-// decides which rows there are and in which order: a field of books.json shows on the book
+// decides which rows there are and in which order: a field of api/books shows on the book
 // page only if a row definition uses it.
 
 // True if a value has nothing to show: null, empty text, or no tags.

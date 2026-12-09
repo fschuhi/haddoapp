@@ -10,7 +10,7 @@
 
 **Where we are:** Roadmap step 5 is done (2026-12-08): tags ticked on the iPhone go into `haddolib.db` on the NAS and come home to Excel with `make sync` in `haddolib`. The tag sheet's error messages are short and say where the problem is (README, "Error messages"). The databases and servers of both projects are named in `GLOSSARY.md`. All tests green.
 
-**What's next:** Roadmap step 6, "Easier to use": the location filter and the remembered start position (`TODO.md`). Then the final export and a check on both phones, with my wife's first tag (step 7).
+**What's next:** Roadmap step 6, "Easier to use": the location filter and the remembered start position (`TODO.md`). Then the final `make sync` and a check on both phones, with my wife's first tag (step 7).
 
 ---
 
@@ -30,5 +30,5 @@ A browser for the home library on the phone: browse the shelves by cover, narrow
 4. **Book details** -- done, 24 and 29 November 2026: tap a book to see the cover, publisher, pages, binding, language, the location spelled out, tags, note, unusual workflow values and the synopsis.
 5. **Tagging from the phone** -- done, 6 and 8 December 2026: the app loads its books from `haddolib`'s server (`/api/books`), and the tag sheet on the book page writes tags back through it (`PUT /api/book-tags`). On the Mac on 6 December, on the NAS on 8 December, with the tags home in Excel after `make sync`.
 6. **Easier to use** -- open, before the deadline: a location filter (room, and also space and bin) and a start position that each phone remembers. Details in `TODO.md`.
-7. **Ready by the deadline:** a final export that includes the books added in the meantime, and a check on both phones.
+7. **Ready by the deadline:** a final `make sync` that brings the books added in the meantime to the NAS, and a check on both phones.
 8. **After the deadline:** more rooms. Better cover images, to be worked out between `haddolib` and haddoapp.

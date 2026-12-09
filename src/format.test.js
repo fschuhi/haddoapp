@@ -8,7 +8,7 @@ describe('formatLocation', () => {
   })
 
   test('shows a whole-number position without decimals', () => {
-    // books.json says 1.0; reading the JSON turns it into the number 1
+    // api/books says 1.0; reading the JSON turns it into the number 1
     const book = JSON.parse('{"space_label": "rack 03", "bin_label": "box 12", "position": 1.0}')
     expect(formatLocation(book)).toBe('03 / 12 (1)')
   })

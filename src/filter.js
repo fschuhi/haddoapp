@@ -3,7 +3,7 @@
 // Both sides are brought into the same form before they are compared:
 // - lower case, so "physik" finds "Physik"
 // - NFC, so a "ü" stored as "u" plus a separate dots character still matches the
-//   one-character "ü" that the iPhone keyboard types. books.json uses the one-character
+//   one-character "ü" that the iPhone keyboard types. api/books uses the one-character
 //   form today; this keeps the filter working should another source deliver the other.
 // Exported for the tag sheet's search (tagSheet.js), so both searches compare text the same way.
 export function comparable(text) {

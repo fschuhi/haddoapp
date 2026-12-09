@@ -17,9 +17,9 @@ export default defineConfig({
     },
   },
   build: {
-    // make build leaves public/ out of dist/. Otherwise it would follow the covers
-    // and photos symlinks and copy every image; those are already on the NAS, and
-    // books.json goes there on its own after make export-books in haddolib. make dev still serves public/.
+    // make build leaves public/ out of dist/. Otherwise it would follow the covers, photos
+    // and synopses symlinks and copy every file; those are already on the NAS.
+    // make dev still serves public/.
     copyPublicDir: false,
   },
 })

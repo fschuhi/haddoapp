@@ -4,12 +4,12 @@
 
 ### --- Context & Meta ---
 # ⚠️ NON-NEGOTIABLE collaboration rules - READ FIRST
-CRITICAL_RULES.md
+#CRITICAL_RULES.md
 
 # reading guide for bootstrapping a new session; either attached to the first message or passed as message body
 #FIRST_PROMPT.md
 
-LLM_INSTRUCTIONS.md
+#LLM_INSTRUCTIONS.md
 manifest.lst
 tmp/project_tree.txt
 
@@ -17,7 +17,7 @@ tmp/project_tree.txt
 README.md
 GOALS.md
 TODO.md
-HISTORY.md
+#HISTORY.md
 GLOSSARY.md
 
 ### --- Configuration ---
@@ -42,7 +42,6 @@ src/App.css
 src/App.jsx
 src/BookPage.jsx
 src/bookPageRows.js
-src/booksUrl.js
 src/filter.js
 src/format.js
 src/main.jsx
@@ -54,7 +53,6 @@ src/TagSheet.jsx
 ### --- Tests and fixtures data ---
 ## src
 src/bookPageRows.test.js
-src/booksUrl.test.js
 src/filter.test.js
 src/format.test.js
 src/saveTags.test.js

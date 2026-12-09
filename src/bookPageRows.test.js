@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { bookPageRows } from './bookPageRows.js'
 
 // Invented books only: this repo is public.
-// Read through JSON.parse, as the app reads books.json, so "position": 2.0 becomes the number 2.
+// Read through JSON.parse, as the app reads api/books, so "position": 2.0 becomes the number 2.
 const ueberBuecher = JSON.parse(`{
   "book_id": 1,
   "isbn13": "9780000000002",

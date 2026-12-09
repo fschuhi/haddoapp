@@ -1,6 +1,6 @@
 # haddoapp - Makefile
-# Book browser for the iPhone (React + Vite). It reads the books from haddolib's server, or from a books.json
-# that haddolib writes into public/ (make export-books there), and writes back only tags.
+# Book browser for the iPhone (React + Vite). It reads the books from haddolib's server
+# and writes back only tags.
 # Wraps npm commands for JavaScript.
 
 # --- Node.js Variables ---
@@ -11,11 +11,9 @@ SETUP_STAMP = $(NODE_MODULES)/.setup_stamp
 PYTHON ?= python3
 
 # --- Data Variables ---
-# BOOKS:  the extract the app loads, written by haddolib. Private: in .gitignore.
 # NAS_APP: the app folder on the NAS, as the Mac sees it while the shared
 #         folder docker is open in the Finder. make deploy copies into it.
-# Override any of them on the command line, e.g.  make deploy NAS_APP=/Volumes/other/haddoapp
-BOOKS ?= public/books.json
+# Override it on the command line, e.g.  make deploy NAS_APP=/Volumes/other/haddoapp
 NAS_APP ?= /Volumes/docker/haddoapp
 
 # --- Tree (folders not shown in the project tree) ---
@@ -60,21 +58,18 @@ test-watch: $(SETUP_STAMP) ## Run the JavaScript tests in watch mode
 	npm run test
 
 # --- Deploy ---
-# Copies the app (dist/) and books.json into the app folder on the NAS. rsync
+# Copies the app (dist/) into the app folder on the NAS. rsync
 # copies only what changed, so running it again after a lost connection is safe.
 # Nothing on the NAS is deleted: after a code change, the old .js and .css files
 # stay in assets/, unused, because index.html only names the new ones.
-deploy: build ## Build, then copy the app and books.json to the NAS (NAS_APP=...)
+deploy: build ## Build, then copy the app to the NAS (NAS_APP=...)
 	@test -d "$(NAS_APP)" || { echo "NAS not connected: open docker in the Finder ($(NAS_APP) not found)"; exit 1; }
-	@test -f "$(BOOKS)" || { echo "No $(BOOKS) - run make export-books in haddolib first"; exit 1; }
-	@echo "--- Copying dist/ and $(BOOKS) -> $(NAS_APP) ---"
+	@echo "--- Copying dist/ -> $(NAS_APP) ---"
 	rsync -rt dist/ "$(NAS_APP)/"
-	rsync -rt "$(BOOKS)" "$(NAS_APP)/books.json"
 	@echo "--- Checking that every file arrived unchanged ---"
 	@cd dist && for file in $$(find . -type f); do \
 		cmp -s "$$file" "$(NAS_APP)/$$file" || { echo "Not arrived: $$file - run make deploy again"; exit 1; }; \
 	done
-	@cmp -s "$(BOOKS)" "$(NAS_APP)/books.json" || { echo "Not arrived: books.json - run make deploy again"; exit 1; }
 	@echo "Deployed to $(NAS_APP)"
 
 # --- Collaboration ---
@@ -109,12 +104,10 @@ filesdump-detailed: gentree ## Create a context dump for LLMs, with per-file siz
 	@echo "Filesdump created at tmp/filesdump.txt"
 
 # --- Cleanup ---
-# Leaves data/ (the database copy that haddolib reads) alone; removes books.json,
-# which `make export-books` in haddolib recreates.
-clean: ## Remove node_modules, build artifacts, caches, tmp/ and books.json
+# Leaves data/ (the database copy that haddolib reads) alone.
+clean: ## Remove node_modules, build artifacts, caches and tmp/
 	rm -rf $(NODE_MODULES)
 	rm -rf dist build tmp .pytest_cache
-	rm -f $(BOOKS)
 	find . -name "__pycache__" -type d -prune -exec rm -rf {} + 2>/dev/null || true
 	@echo "Cleaned all build artifacts and dependencies"
 
@@ -128,7 +121,6 @@ help: ## Show this help message
 	@echo "Common workflows:"
 	@echo "  make commit-hash       - Start of a session: commit hash to the clipboard"
 	@echo "  make dev               - Start the app on the Mac"
-	@echo "  make deploy            - Build, then copy the app and books.json to the NAS"
+	@echo "  make deploy            - Build, then copy the app to the NAS"
 	@echo "  make test              - Run all tests once"
 	@echo "  make patch             - Apply the patches from a session"
-	@echo "  (books.json comes from haddolib: make export-books there)"
