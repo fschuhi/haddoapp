@@ -9,6 +9,8 @@
 
 ---
 
+- **2026-12-09:** One way for the books to reach the phone: `api/books`. `books.json`, `?from=file` and `src/booksUrl.js` are gone, and `make deploy` copies only the app.
+- **2026-12-09:** The README, the comments and `make help` name every server and database as `GLOSSARY.md` does, e.g. `server.py` on the NAS and `haddolib-copy.db` on the Mac.
 - **2026-12-08:** Tags from the iPhone, for real: ticked on the phone, stored in `haddolib.db` on the NAS, home on the Excel shelf after one `make sync`, and a change made in Excel back on the phone the same way.
 - **2026-12-08:** Error messages that say where the problem is. The table of all codes is in the README.
 - **2026-12-08:** `GLOSSARY.md`, the same file in both projects: every database and every server, named by its file or program and its place.

@@ -8,9 +8,9 @@
 
 ## 📍 Current Session Pointer
 
-**Where we are:** Roadmap step 5 is done (2026-12-08): tags ticked on the iPhone go into `haddolib.db` on the NAS and come home to Excel with `make sync` in `haddolib`. The tag sheet's error messages are short and say where the problem is (README, "Error messages"). The databases and servers of both projects are named in `GLOSSARY.md`. All tests green.
+**Where we are:** Roadmap step 5 is done (2026-12-08): tags ticked on the iPhone go into `haddolib.db` on the NAS and come home to Excel with `make sync` in `haddolib`. Since 2026-12-09 the app loads its books only from `api/books` (`books.json` is gone), and the README and the comments name every server and database as `GLOSSARY.md` does. All tests green.
 
-**What's next:** Roadmap step 6, "Easier to use": the location filter and the remembered start position (`TODO.md`). Then the final `make sync` and a check on both phones, with my wife's first tag (step 7).
+**What's next:** Roadmap step 6, "Easier to use": the location filter, the remembered start position and a clear button in the filter field (`TODO.md`). Then the final `make sync` and a check on both phones, with my wife's first tag (step 7).
 
 ---
 
