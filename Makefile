@@ -1,5 +1,5 @@
 # haddoapp - Makefile
-# Book browser for the iPhone (React + Vite). It reads the books from haddolib's server
+# Book browser for the iPhone (React + Vite). It reads the books from server.py on the NAS
 # and writes back only tags.
 # Wraps npm commands for JavaScript.
 
@@ -104,7 +104,7 @@ filesdump-detailed: gentree ## Create a context dump for LLMs, with per-file siz
 	@echo "Filesdump created at tmp/filesdump.txt"
 
 # --- Cleanup ---
-# Leaves data/ (the database copy that haddolib reads) alone.
+# Leaves data/ (haddolib-copy.db and tag_log.db, used by server.py on the Mac) alone.
 clean: ## Remove node_modules, build artifacts, caches and tmp/
 	rm -rf $(NODE_MODULES)
 	rm -rf dist build tmp .pytest_cache

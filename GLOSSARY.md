@@ -22,11 +22,11 @@ A database snapshot is not a bibliographic snapshot: a bibliographic snapshot is
 
 ## Servers
 
-| In prose                                     | Where                         | Port | What it does                                                                     |
-| -------------------------------------------- | ----------------------------- | ---- | -------------------------------------------------------------------------------- |
-| `server.py` running under uvicorn on the NAS | container `haddolib-server`   | 8081 | delivers the books, takes tags and pushes; works on `haddolib.db` on the NAS     |
-| `server.py` running under uvicorn on the Mac | `make serve` in `haddolib`    | 8000 | the same program, on `haddolib-copy.db`                                          |
-| nginx                                        | NAS, container `haddoapp`     | 8080 | delivers the app's files and passes `/api/` to `server.py` on the NAS            |
-| Vite                                         | Mac, `make dev` in `haddoapp` | 3000 | delivers the app during development and passes `/api/` to `server.py` on the Mac |
+| In prose               | Where                         | Port | What it does                                                                     |
+| ---------------------- | ----------------------------- | ---- | -------------------------------------------------------------------------------- |
+| `server.py` on the NAS | container `haddolib-server`   | 8081 | delivers the books, takes tags and pushes; works on `haddolib.db`                |
+| `server.py` on the Mac | `make serve` in `haddolib`    | 8000 | the same program, on `haddolib-copy.db`                                          |
+| nginx                  | NAS, container `haddoapp`     | 8080 | delivers the app's files and passes `/api/` to `server.py` on the NAS            |
+| Vite                   | Mac, `make dev` in `haddoapp` | 3000 | delivers the app during development and passes `/api/` to `server.py` on the Mac |
 
 `server.py` is written with FastAPI, a library; uvicorn is the program that runs it and listens on the port.

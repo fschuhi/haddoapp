@@ -7,10 +7,10 @@ import TagSheet from './TagSheet.jsx'
 import { countTags, sameTags, withNewTags } from './tagSheet.js'
 import { saveBookTags } from './saveTags.js'
 
-// Everything the app shows comes from haddolib's server (api/books), a relative address:
-// on the NAS, nginx passes it on to the server; on the Mac, make dev passes it on to make
-// serve (vite.config.js). The one thing the app writes back is a book's tags, from the tag
-// sheet (saveTags.js).
+// Everything the app shows comes from server.py (api/books), a relative address:
+// on the NAS, nginx passes it on to server.py on the NAS; on the Mac, Vite (make dev) passes
+// it on to server.py on the Mac, which make serve in haddolib runs (vite.config.js). The one
+// thing the app writes back is a book's tags, from the tag sheet (saveTags.js).
 const BOOKS_URL = 'api/books'
 
 // The books as a promise. cache: 'no-cache' makes the browser ask the server whether the

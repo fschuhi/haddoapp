@@ -61,6 +61,7 @@ src/tagSheet.test.js
 
 ### --- Data ---
 #data/haddolib-copy.db
+#data/tag_log.db
 
 ### --- public ---
 ## symlinks to `haddolib/data/covers` etc.

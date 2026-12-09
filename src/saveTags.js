@@ -1,11 +1,11 @@
-// Saving a book's tags: PUT api/book-tags on haddolib's server, which stores them and records the
-// change in its tag log. A relative address, like api/books (App.jsx).
+// Saving a book's tags: PUT api/book-tags on server.py, which stores them and records the
+// change in tag_log.db. A relative address, like api/books (App.jsx).
 export const BOOK_TAGS_URL = 'api/book-tags'
 
 // Why saving failed, with the message the tag sheet shows. kind is one of:
 // - 'offline': no answer at all (no connection to the Mac or the NAS)
 // - 'changed': the book's tags changed since the tag sheet opened (409): reload, tick again
-// - 'error-code': any other error code, from haddolib's server or from nginx (or Vite) in between
+// - 'error-code': any other error code, from server.py or from nginx (or Vite) in between
 export class SaveTagsError extends Error {
   constructor(kind, message) {
     super(message)
@@ -23,10 +23,10 @@ export function bookTagsRequest(book, tagsBefore, tags) {
 // The message for each error code that has one of its own; any other code is an unknown error.
 // The server's own reason (JSON { detail }) is not shown: it is English, and the codes say enough.
 const STATUS_MESSAGES = {
-  404: 'Buch nicht (mehr?) gefunden (404)', // no book with this key in the server's database
+  404: 'Buch nicht (mehr?) gefunden (404)', // no book with this key in the database of server.py
   409: 'Die Tags wurden inzwischen geändert, hier sind die aktuellen (409)',
   500: 'Server-Fehler (500)', // a bug in the server; on the Mac also Vite while make serve is down
-  502: 'Server antwortet nicht (502)', // nginx is reached, haddolib's server is not
+  502: 'Server antwortet nicht (502)', // nginx is reached, server.py is not
   // nginx gave up waiting; the server may still have stored the tags, which a second "Fertig" shows
   504: 'Server antwortet nicht schnell genug (504)',
 }
