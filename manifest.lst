@@ -63,8 +63,6 @@ src/tagSheet.test.js
 #data/haddolib-copy.db
 
 ### --- public ---
-#public/books.json
-
 ## symlinks to `haddolib/data/covers` etc.
 #public/covers/
 #public/photos/
