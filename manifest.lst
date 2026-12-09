@@ -7,7 +7,7 @@
 CRITICAL_RULES.md
 
 # reading guide for bootstrapping a new session; either attached to the first message or passed as message body
-# FIRST_PROMPT.md
+#FIRST_PROMPT.md
 
 LLM_INSTRUCTIONS.md
 manifest.lst
@@ -21,13 +21,13 @@ HISTORY.md
 GLOSSARY.md
 
 ### --- Configuration ---
-.gitignore
-.gitattributes
-.husky/pre-commit
-.lintstagedrc
-.prettierrc
+#.gitignore
+#.gitattributes
+#.husky/pre-commit
+#.lintstagedrc
+#.prettierrc
 Makefile
-package.json
+#package.json
 #package-lock.json
 vite.config.js
 
@@ -63,3 +63,15 @@ src/tagSheet.test.js
 
 ### --- Data ---
 #data/haddolib-copy.db
+
+### --- public ---
+#public/books.json
+
+## symlinks to `haddolib/data/covers` etc.
+#public/covers/
+#public/photos/
+#public/synopses/
+
+### --- dist ---
+#dist/index.html
+#dist/assets/
