@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './App.css'
 import { formatLocation } from './format.js'
 import { matchesFilter } from './filter.js'
@@ -13,7 +13,7 @@ import {
   toggleRoom,
   toggleSpace,
 } from './locationFilter.js'
-import { loadLastView, saveLastView } from './lastView.js'
+import { loadLastView, saveLastView, scrollToTopLeftBook, topLeftBook } from './lastView.js'
 import { saveBookTags } from './saveTags.js'
 
 // Everything the app shows comes from server.py (api/books), a relative address:
@@ -61,6 +61,10 @@ export default function App() {
   // Saving the tags: true while waiting for the server, and the message if it failed
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState(null)
+  // True once the app has scrolled back to the last view's top left book. Until then the
+  // scroll position is not saved: the page is still at the top, and saving would overwrite
+  // the position it is about to go back to.
+  const scrollRestored = useRef(false)
 
   // Load the books when the page opens, and again each time the app comes back to
   // the front (visibilitychange): an app started from the home screen has no
@@ -84,11 +88,46 @@ export default function App() {
     return () => document.removeEventListener('visibilitychange', loadWhenVisible)
   }, [])
 
+  // Once, when the books are first drawn: scroll back to the last view's top left book, at the
+  // same distance from the top of the screen. Not after a reload when the app comes back to
+  // the front: then iOS has kept the page and its position. Before the effect below, so that
+  // the scroll position it saves is the one this sets.
+  useEffect(() => {
+    if (books === null || scrollRestored.current) return
+    scrollRestored.current = true
+    scrollToTopLeftBook(loadLastView())
+  }, [books])
+
   // Save the last view on every change of the filters, so it is there when iOS has
-  // unloaded the app in the background
+  // unloaded the app in the background. The grid has changed with them, so the top left
+  // book too.
   useEffect(() => {
     saveLastView({ filterText, tickedLocations })
+    if (scrollRestored.current) saveLastView(topLeftBook())
   }, [filterText, tickedLocations])
+
+  // Save the scroll position 0.3 s after scrolling stops, and when the app goes to the
+  // background, so a swipe-away right after scrolling is caught too.
+  useEffect(() => {
+    let timer = null
+    function saveScrollPosition() {
+      if (scrollRestored.current) saveLastView(topLeftBook())
+    }
+    function saveAfterScrolling() {
+      clearTimeout(timer)
+      timer = setTimeout(saveScrollPosition, 300)
+    }
+    function saveWhenHidden() {
+      if (document.visibilityState === 'hidden') saveScrollPosition()
+    }
+    window.addEventListener('scroll', saveAfterScrolling, { passive: true })
+    document.addEventListener('visibilitychange', saveWhenHidden)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('scroll', saveAfterScrolling)
+      document.removeEventListener('visibilitychange', saveWhenHidden)
+    }
+  }, [])
 
   // A failed reload (e.g. the NAS not reachable) keeps the books already shown;
   // the error only replaces the page while there are no books yet.
@@ -229,7 +268,13 @@ export default function App() {
       </div>
       <ul className="shelf">
         {matchingBooks.map((book) => (
-          <li key={book.book_id} className="book" onClick={() => setSelectedBookId(book.book_id)}>
+          // data-book-id: how lastView.js finds the top left book and scrolls back to it
+          <li
+            key={book.book_id}
+            className="book"
+            data-book-id={book.book_id}
+            onClick={() => setSelectedBookId(book.book_id)}
+          >
             {book.cover_file ? (
               // encodeURI turns the spaces in photo file names into %20.
               // loading="lazy": the browser only fetches covers near the screen.

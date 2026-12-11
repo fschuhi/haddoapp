@@ -1,14 +1,21 @@
 import { describe, expect, test } from 'vitest'
 import { parseLastView } from './lastView.js'
 
-const EMPTY = { filterText: '', tickedLocations: [] }
+const EMPTY = { filterText: '', tickedLocations: [], topLeftBookId: null, topLeftOffset: 0 }
 
 describe('parseLastView', () => {
-  test('reads the filter text and the ticked locations', () => {
-    const text = JSON.stringify({ filterText: 'krimi', tickedLocations: ['Magazin\nrack 01'] })
+  test('reads the filters and the top left book', () => {
+    const text = JSON.stringify({
+      filterText: 'krimi',
+      tickedLocations: ['Magazin\nrack 01'],
+      topLeftBookId: '1234',
+      topLeftOffset: -85.5,
+    })
     expect(parseLastView(text)).toEqual({
       filterText: 'krimi',
       tickedLocations: ['Magazin\nrack 01'],
+      topLeftBookId: '1234',
+      topLeftOffset: -85.5,
     })
   })
 
@@ -23,10 +30,13 @@ describe('parseLastView', () => {
 
   test('a missing field, or one of the wrong kind, gives its empty value', () => {
     expect(parseLastView(JSON.stringify({ filterText: 'krimi' }))).toEqual({
+      ...EMPTY,
       filterText: 'krimi',
-      tickedLocations: [],
     })
     expect(parseLastView(JSON.stringify({ filterText: 7, tickedLocations: 'Magazin' }))).toEqual(
+      EMPTY
+    )
+    expect(parseLastView(JSON.stringify({ topLeftBookId: 1234, topLeftOffset: 'x' }))).toEqual(
       EMPTY
     )
   })
