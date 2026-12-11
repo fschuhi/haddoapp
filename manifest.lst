@@ -44,6 +44,7 @@ src/BookPage.jsx
 src/bookPageRows.js
 src/filter.js
 src/format.js
+src/lastView.js
 src/locationFilter.js
 src/LocationSheet.jsx
 src/main.jsx
@@ -57,6 +58,7 @@ src/TagSheet.jsx
 src/bookPageRows.test.js
 src/filter.test.js
 src/format.test.js
+src/lastView.test.js
 src/locationFilter.test.js
 src/saveTags.test.js
 src/swipe.test.js

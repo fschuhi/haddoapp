@@ -6,7 +6,14 @@ import BookPage from './BookPage.jsx'
 import TagSheet from './TagSheet.jsx'
 import LocationSheet from './LocationSheet.jsx'
 import { countTags, sameTags, withNewTags } from './tagSheet.js'
-import { locationTree, matchesLocation, toggleRoom, toggleSpace } from './locationFilter.js'
+import {
+  keepKnownLocations,
+  locationTree,
+  matchesLocation,
+  toggleRoom,
+  toggleSpace,
+} from './locationFilter.js'
+import { loadLastView, saveLastView } from './lastView.js'
 import { saveBookTags } from './saveTags.js'
 
 // Everything the app shows comes from server.py (api/books), a relative address:
@@ -36,12 +43,13 @@ export default function App() {
   // null = not loaded yet; afterwards the list of books
   const [books, setBooks] = useState(null)
   const [error, setError] = useState(null)
-  // What the user types into the filter field; empty = show every book
-  const [filterText, setFilterText] = useState('')
+  // What the user types into the filter field; empty = show every book.
+  // Starts with the last view (lastView.js), so the app opens with the filters it had.
+  const [filterText, setFilterText] = useState(() => loadLastView().filterText)
   // The location sheet: whether it is up, and the location keys of the ticked spaces;
-  // nothing ticked = no location filter (locationFilter.js)
+  // nothing ticked = no location filter (locationFilter.js). The ticks start with the last view.
   const [locationSheetOpen, setLocationSheetOpen] = useState(false)
-  const [tickedLocations, setTickedLocations] = useState([])
+  const [tickedLocations, setTickedLocations] = useState(() => loadLastView().tickedLocations)
   // The book_id of the book whose book page is open, after a tap on it in the grid;
   // null = no book page open. The id, not the book: after a reload, the book page
   // then shows the book from the new list.
@@ -63,6 +71,8 @@ export default function App() {
         .then((loadedBooks) => {
           setBooks(loadedBooks)
           setError(null)
+          // A remembered tick whose space has no books any more would keep the grid empty
+          setTickedLocations((ticked) => keepKnownLocations(ticked, locationTree(loadedBooks)))
         })
         .catch((err) => setError(err.message))
     }
@@ -73,6 +83,12 @@ export default function App() {
     document.addEventListener('visibilitychange', loadWhenVisible)
     return () => document.removeEventListener('visibilitychange', loadWhenVisible)
   }, [])
+
+  // Save the last view on every change of the filters, so it is there when iOS has
+  // unloaded the app in the background
+  useEffect(() => {
+    saveLastView({ filterText, tickedLocations })
+  }, [filterText, tickedLocations])
 
   // A failed reload (e.g. the NAS not reachable) keeps the books already shown;
   // the error only replaces the page while there are no books yet.

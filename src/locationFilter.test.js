@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import {
+  keepKnownLocations,
   locationKey,
   locationTree,
   matchesLocation,
@@ -122,5 +123,17 @@ describe('toggleSpace', () => {
   test('leaves the other ticks alone', () => {
     expect(toggleSpace(TISCH, [RACK_1])).toEqual([RACK_1, TISCH])
     expect(toggleSpace(RACK_1, [RACK_1, TISCH])).toEqual([TISCH])
+  })
+})
+
+describe('keepKnownLocations', () => {
+  const tree = locationTree([rack1a, tisch])
+
+  test('keeps the ticks whose space is in the tree', () => {
+    expect(keepKnownLocations([RACK_1, TISCH], tree)).toEqual([RACK_1, TISCH])
+  })
+
+  test('drops the ticks whose space is no longer in the tree', () => {
+    expect(keepKnownLocations([RACK_1, RACK_2, REGAL], tree)).toEqual([RACK_1])
   })
 })

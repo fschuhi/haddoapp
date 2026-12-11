@@ -58,6 +58,14 @@ export function toggleSpace(key, tickedLocations) {
     : [...tickedLocations, key]
 }
 
+// The ticked locations without those whose space is no longer in the tree, e.g. after all its
+// books moved elsewhere. Otherwise a remembered tick (lastView.js) could keep the grid empty,
+// with no row left in the location sheet to untick it.
+export function keepKnownLocations(tickedLocations, tree) {
+  const known = tree.flatMap((room) => room.spaces.map((space) => space.key))
+  return tickedLocations.filter((key) => known.includes(key))
+}
+
 // True if the book stays in the grid: nothing ticked, or the book's space is ticked.
 export function matchesLocation(book, tickedLocations) {
   return tickedLocations.length === 0 || tickedLocations.includes(locationKey(book))
