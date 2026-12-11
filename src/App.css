@@ -29,8 +29,47 @@ h1 {
   box-sizing: border-box;
   width: 100%;
   font-size: 16px;
-  padding: 6px 8px;
+  padding: 6px 44px 6px 8px;
+  margin: 0;
+}
+
+/* Holds the filter field and its x; the margin below the field moved here, so the x
+   is centred on the field alone. */
+.filter-wrapper {
+  position: relative;
   margin: 0 0 12px;
+}
+
+/* Chrome's own clear button would sit next to ours. */
+.filter-field::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* The x on the right edge of the field, 44px wide as a tap target; it looks like the
+   tag sheet's x. */
+.filter-clear {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.filter-clear svg {
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background: #8e8e93;
+  stroke: #e3e3e8;
+  stroke-width: 1.4;
+  stroke-linecap: round;
 }
 
 .message {

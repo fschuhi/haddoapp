@@ -160,16 +160,33 @@ export default function App() {
       <h1>Unsere Bücher ({countText})</h1>
       {/* Part of the page, not fixed: it scrolls away with the heading.
           autoCapitalize and autoCorrect off, so iOS leaves typed words like "physik" alone. */}
-      <input
-        className="filter-field"
-        type="search"
-        placeholder="Titel, Autor, Tag"
-        value={filterText}
-        onChange={(event) => setFilterText(event.target.value)}
-        autoCapitalize="none"
-        autoCorrect="off"
-        spellCheck={false}
-      />
+      <div className="filter-wrapper">
+        <input
+          className="filter-field"
+          type="search"
+          placeholder="Titel, Autor, Tag"
+          value={filterText}
+          onChange={(event) => setFilterText(event.target.value)}
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+        />
+        {filterText !== '' && (
+          // Safari on the iPhone shows no x of its own. preventDefault on pointerdown leaves
+          // the keyboard as it was: up if it was up, down if it was down.
+          <button
+            type="button"
+            className="filter-clear"
+            aria-label="Filter leeren"
+            onPointerDown={(event) => event.preventDefault()}
+            onClick={() => setFilterText('')}
+          >
+            <svg viewBox="0 0 10 10" aria-hidden="true">
+              <path d="M3 3l4 4M7 3l-4 4" />
+            </svg>
+          </button>
+        )}
+      </div>
       <ul className="shelf">
         {matchingBooks.map((book) => (
           <li key={book.book_id} className="book" onClick={() => setSelectedBookId(book.book_id)}>
