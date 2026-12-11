@@ -4,7 +4,9 @@ import { formatLocation } from './format.js'
 import { matchesFilter } from './filter.js'
 import BookPage from './BookPage.jsx'
 import TagSheet from './TagSheet.jsx'
+import LocationSheet from './LocationSheet.jsx'
 import { countTags, sameTags, withNewTags } from './tagSheet.js'
+import { locationTree, matchesLocation, toggleRoom, toggleSpace } from './locationFilter.js'
 import { saveBookTags } from './saveTags.js'
 
 // Everything the app shows comes from server.py (api/books), a relative address:
@@ -36,6 +38,10 @@ export default function App() {
   const [error, setError] = useState(null)
   // What the user types into the filter field; empty = show every book
   const [filterText, setFilterText] = useState('')
+  // The location sheet: whether it is up, and the location keys of the ticked spaces;
+  // nothing ticked = no location filter (locationFilter.js)
+  const [locationSheetOpen, setLocationSheetOpen] = useState(false)
+  const [tickedLocations, setTickedLocations] = useState([])
   // The book_id of the book whose book page is open, after a tap on it in the grid;
   // null = no book page open. The id, not the book: after a reload, the book page
   // then shows the book from the new list.
@@ -86,10 +92,17 @@ export default function App() {
 
   // Filtered again on every keystroke; for a few thousand books that is fast enough.
   // book_id stays the key, so React keeps the covers it has already drawn.
-  const matchingBooks = books.filter((book) => matchesFilter(book, filterText))
+  // A book stays if it passes both the filter field and the location filter.
+  const matchingBooks = books.filter(
+    (book) => matchesFilter(book, filterText) && matchesLocation(book, tickedLocations)
+  )
   // While filtering, the heading shows how many of all books match: "12 von 340"
-  const countText =
-    filterText.trim() === '' ? books.length : `${matchingBooks.length} von ${books.length}`
+  const filtering = filterText.trim() !== '' || tickedLocations.length > 0
+  const countText = filtering ? `${matchingBooks.length} von ${books.length}` : books.length
+
+  // The rooms and spaces for the location sheet, with their counts; built again on every
+  // render, from all books, as the tag counts below.
+  const tree = locationTree(books)
 
   // All tags with their counts, plus new tags created in the tag sheet; counted again on every
   // render, fast enough too.
@@ -159,33 +172,44 @@ export default function App() {
     <main>
       <h1>Unsere Bücher ({countText})</h1>
       {/* Part of the page, not fixed: it scrolls away with the heading.
-          autoCapitalize and autoCorrect off, so iOS leaves typed words like "physik" alone. */}
-      <div className="filter-wrapper">
-        <input
-          className="filter-field"
-          type="search"
-          placeholder="Titel, Autor, Tag"
-          value={filterText}
-          onChange={(event) => setFilterText(event.target.value)}
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-        />
-        {filterText !== '' && (
-          // Safari on the iPhone shows no x of its own. preventDefault on pointerdown leaves
-          // the keyboard as it was: up if it was up, down if it was down.
-          <button
-            type="button"
-            className="filter-clear"
-            aria-label="Filter leeren"
-            onPointerDown={(event) => event.preventDefault()}
-            onClick={() => setFilterText('')}
-          >
-            <svg viewBox="0 0 10 10" aria-hidden="true">
-              <path d="M3 3l4 4M7 3l-4 4" />
-            </svg>
-          </button>
-        )}
+          autoCapitalize and autoCorrect off, so iOS leaves typed words like "physik" alone.
+          The "Ort" button next to it opens the location sheet. */}
+      <div className="filter-bar">
+        <div className="filter-wrapper">
+          <input
+            className="filter-field"
+            type="search"
+            placeholder="Titel, Autor, Tag"
+            value={filterText}
+            onChange={(event) => setFilterText(event.target.value)}
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+          />
+          {filterText !== '' && (
+            // Safari on the iPhone shows no x of its own. preventDefault on pointerdown leaves
+            // the keyboard as it was: up if it was up, down if it was down.
+            <button
+              type="button"
+              className="filter-clear"
+              aria-label="Filter leeren"
+              onPointerDown={(event) => event.preventDefault()}
+              onClick={() => setFilterText('')}
+            >
+              <svg viewBox="0 0 10 10" aria-hidden="true">
+                <path d="M3 3l4 4M7 3l-4 4" />
+              </svg>
+            </button>
+          )}
+        </div>
+        {/* "Ort (3)": three spaces ticked. Highlighted while the location filter is on. */}
+        <button
+          type="button"
+          className={'location-button' + (tickedLocations.length > 0 ? ' location-button-on' : '')}
+          onClick={() => setLocationSheetOpen(true)}
+        >
+          {tickedLocations.length === 0 ? 'Ort' : `Ort (${tickedLocations.length})`}
+        </button>
       </div>
       <ul className="shelf">
         {matchingBooks.map((book) => (
@@ -229,6 +253,16 @@ export default function App() {
         onToggleTag={toggleTag}
         onCancel={closeTagSheet}
         onDone={saveTagSheet}
+      />
+      {/* Always drawn, so it keeps its scroll position; up while the user picks locations */}
+      <LocationSheet
+        open={locationSheetOpen}
+        tree={tree}
+        tickedLocations={tickedLocations}
+        onToggleRoom={(room) => setTickedLocations((ticked) => toggleRoom(room, ticked))}
+        onToggleSpace={(key) => setTickedLocations((ticked) => toggleSpace(key, ticked))}
+        onReset={() => setTickedLocations([])}
+        onDone={() => setLocationSheetOpen(false)}
       />
     </main>
   )

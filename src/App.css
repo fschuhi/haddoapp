@@ -22,22 +22,61 @@ h1 {
   margin: 0 0 12px;
 }
 
-/* The filter field, full width. 16px, because Safari on the iPhone zooms into
+/* The filter field, as wide as its wrapper. 16px, because Safari on the iPhone zooms into
    any text field with a smaller font when it is tapped. border-box keeps the
    padding inside the 100%, so the field does not stick out on the right. */
 .filter-field {
   box-sizing: border-box;
   width: 100%;
   font-size: 16px;
-  padding: 6px 44px 6px 8px;
+  padding: 8px 44px 8px 14px;
   margin: 0;
+  /* Our own look instead of the browser's, with the same values as the "Ort" button,
+     so the two match in every browser. 999px rounds the ends fully at any height. */
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: #e3e3e8;
+  color: #000;
 }
 
-/* Holds the filter field and its x; the margin below the field moved here, so the x
-   is centred on the field alone. */
+/* Set here rather than left to the browser, so "Ort" can use the same grey. */
+.filter-field::placeholder {
+  color: #8e8e93;
+}
+
+/* The filter field with its x, and the "Ort" button on its right. The margin below the
+   field is here, so the x is centred on the field alone. */
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+/* Holds the filter field and its x; takes the width the "Ort" button leaves. */
 .filter-wrapper {
   position: relative;
-  margin: 0 0 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* "Ort", as tall as the filter field and with the same background and corners. Its text
+   works like the field's: grey as the placeholder while nothing is ticked, black like typed
+   text while the location filter is on. */
+.location-button {
+  flex: none;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #e3e3e8;
+  color: #8e8e93;
+  font: inherit;
+  font-size: 16px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.location-button-on {
+  color: #000;
 }
 
 /* Chrome's own clear button would sit next to ours. */
@@ -658,4 +697,169 @@ h1 {
 
 .tag-sheet .tag-sheet-bar .tag-sheet-done:disabled {
   color: #8e8e93;
+}
+
+/* The location sheet, built like the tag sheet: always in the page, below the bottom edge
+   while closed. No keyboard here, so it takes the full screen height. */
+.location-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.location-sheet-backdrop.location-sheet-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.location-sheet {
+  position: fixed;
+  top: 12px;
+  height: calc(100dvh - 12px);
+  left: 0;
+  right: 0;
+  max-width: 600px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: #f2f2f7;
+  border-radius: 12px 12px 0 0;
+  transform: translateY(105%);
+  transition:
+    transform 0.3s ease-out,
+    visibility 0s 0.3s;
+  visibility: hidden;
+}
+
+.location-sheet.location-sheet-open {
+  transform: none;
+  transition: transform 0.3s ease-out;
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .location-sheet,
+  .location-sheet-backdrop {
+    transition: none;
+  }
+}
+
+/* No grey flash on tap (Safari's tap highlight): the tick is the feedback. */
+.location-sheet button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.location-sheet-bar {
+  display: flex;
+  align-items: center;
+  padding: 6px 8px;
+}
+
+.location-sheet-bar button {
+  min-height: 44px;
+  padding: 0 10px;
+  color: #007aff;
+  font-size: 17px;
+}
+
+.location-sheet-bar button:disabled {
+  color: #8e8e93;
+}
+
+.location-sheet-bar .location-sheet-done {
+  font-weight: 600;
+}
+
+.location-sheet-bar h2 {
+  flex: 1;
+  margin: 0;
+  text-align: center;
+  font-size: 17px;
+}
+
+/* The list scrolls on its own; contain keeps the grid underneath from scrolling along. */
+.location-sheet-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #fff;
+}
+
+/* A space row, indented below its room; the whole row is the tap target. */
+.location-sheet .location-sheet-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 16px 0 36px;
+  border-bottom: 0.5px solid #d1d1d6;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+/* A room row: not indented, in bold, on a light grey like a heading. */
+.location-sheet .location-sheet-room {
+  padding-left: 16px;
+  background: #f7f7f9;
+  font-weight: 600;
+}
+
+.location-sheet-label {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.location-sheet-count {
+  color: #8e8e93;
+  font-size: 15px;
+  font-weight: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The tick, as in the tag sheet: an empty circle; filled blue with a white check mark
+   (all spaces ticked) or a white dash (some of a room's spaces ticked). */
+.location-sheet-tick {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 13px;
+  border: 1.5px solid #c7c7cc;
+  box-sizing: border-box;
+}
+
+.location-sheet-tick-all,
+.location-sheet-tick-some {
+  background: #007aff;
+  border-color: #007aff;
+}
+
+.location-sheet-tick-all::after {
+  content: '';
+  width: 6px;
+  height: 11px;
+  border: solid #fff;
+  border-width: 0 2.5px 2.5px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.location-sheet-tick-some::after {
+  content: '';
+  width: 12px;
+  height: 2.5px;
+  background: #fff;
 }
