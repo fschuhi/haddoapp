@@ -25,6 +25,7 @@
 ## Display
 
 - **Long tags in the grid.** A long tag of one word, e.g. "Organisationspsychologie", runs past its narrow column into the next one. Break such tags sensibly: hyphenation (`hyphens: auto`, which works because `index.html` says `lang="de"`), with `overflow-wrap: anywhere` as the fallback. _Needs investigation_: whether Safari hyphenates German tags well enough.
+- **"Wartung" instead of an empty list.** While the database in the VM is rebuilt, the empty database is pushed to the NAS on purpose: the phones show 0 books and cannot set tags. Show "Wartung" when the list from `server.py` is empty, so it is clear why. Small.
 - A cover file missing on disk shows the browser's broken-image icon. How many are missing, and should the empty frame show instead? _Needs investigation_
 
 ## Tagging from the phone (roadmap step 5)
