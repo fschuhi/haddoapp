@@ -141,7 +141,7 @@ flowchart TB
     end
 ```
 
-On the Mac, `vite.config.js` sets `host: true`, so a phone on the same Wi-Fi can open Vite through the network address that `make dev` prints. It also passes every request for `/api/` on to `http://localhost:8000`, where `make serve` in `haddolib` runs `server.py` on the Mac.
+On the Mac, `vite.config.js` sets `host: true`, so a phone on the same Wi-Fi can open Vite through the network address that `make dev` prints. Of the `Network` addresses it prints, use the one starting with `192.168.178.`; the others belong to the VM's virtual networks. It also passes every request for `/api/` on to `http://localhost:8000`, where `make serve` in `haddolib` runs `server.py` on the Mac.
 
 ### Inside the app
 
@@ -212,13 +212,13 @@ ln -s ~/Projects/haddolib/data/synopses public/synopses
 
 First-time setup on the NAS, in the shared folder `docker`:
 
-- `haddolib/covers/`, `haddolib/photos/` and `haddolib/synopses/`: copies of these folders of `haddolib`, made from the Mac with `rsync -rt`, e.g. `rsync -rt ~/Projects/haddolib/data/covers/ /Volumes/docker/haddolib/covers/`. During big copies, no Finder window may be open on the destination folder.
+- `haddolib/covers/`, `haddolib/photos/` and `haddolib/synopses/`: copies of these folders of `haddolib`, made with `make copy-media` in `haddolib`, in the Mac terminal. During big copies, no Finder window may be open on the destination folder.
 - `haddoapp/`, with three empty folders `covers`, `photos` and `synopses` in it. The container shows the `haddolib` folders there, and it cannot create these folders itself, because it may only read `haddoapp/`.
 - The nginx container `haddoapp` (port 8080) is part of `haddolib`'s Container Manager project: `haddolib`'s `compose.yaml` describes its read-only mounts, and its config `nginx/default.conf` lives in `haddolib` too. Besides serving the app's files, that config sends `Cache-Control: no-cache` for `index.html` and the synopses, so the iPhone picks up a deploy, and it passes every request for `/api/` on to `server.py` on the NAS. Setting it up and rebuilding it: `haddolib`'s README, section 6.2.
 
 Updating the data:
 
-1. If `haddolib` has new covers, photos or synopses, copy them to the NAS first with `rsync -rt`, as in the first-time setup. A book gets a `synopsis_file` if the `synopses` folder on the NAS holds a non-empty `<isbn13>.txt` for it.
+1. If `haddolib` has new covers, photos or synopses, copy them to the NAS first with `make copy-media` in `haddolib`, in the Mac terminal. A book gets a `synopsis_file` if the `synopses` folder on the NAS holds a non-empty `<isbn13>.txt` for it.
 2. In the VM: `make sync` in `haddolib` pulls the tag changes from `tag_log.db` on the NAS into `haddolib.db` in the VM, then pushes `haddolib.db` in the VM to `server.py` on the NAS, which replaces `haddolib.db` on the NAS with it (`haddolib`'s README, section 6.2). A change in the books alone needs no swipe, because the app asks `server.py` on the NAS again each time it comes back to the front.
 3. For development only: with Excel closed, copy `haddolib.db` from the VM to `data/haddolib-copy.db`, for `make dev` and `make serve`.
 
