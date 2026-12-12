@@ -40,7 +40,14 @@ haddoapp shows the books catalogued in `haddolib` as a grid of covers in shelf o
     - otherwise one label and the position: the bin if there is one, else the space, e.g. `Fach 1 (4)` or `Tisch (5)`. Non-standard labels are kept unique by hand.
     - the room is not shown; the book page spells out the whole location
   - the tags in bold, if any
-- Above the grid, a filter field: every typed word must appear in the title, the authors or a tag, also inside a longer word ("physik" finds "Astrophysik"); upper and lower case are ignored. The heading shows how many books match. The field scrolls away with the heading.
+- Above the grid, a filter field: every typed word must appear in the title, the authors or a tag, also inside a longer word ("physik" finds "Astrophysik"); upper and lower case are ignored. An x empties it. The heading shows how many books match both the field and the location sheet. The field and the "Ort" button next to it scroll away with the heading; a tap on the status bar brings them back.
+- "Ort" opens the location sheet (`src/LocationSheet.jsx`), which slides up over the grid:
+  - every room with its spaces below it, always open, each with its number of books; bins are not shown
+  - a tap on a space ticks or unticks it; a tap on a room ticks all its spaces, or unticks them all if all were ticked. A room with some of its spaces ticked shows a dash.
+  - nothing ticked means no location filter: every book shows. The button reads "Ort (3)" while three spaces are ticked.
+  - each tap changes the grid at once; "Zurücksetzen" unticks everything, "Fertig" only closes the sheet. Nothing goes to the server.
+  - ticks whose space has no books any more are dropped when the books load
+- Each phone remembers its last view (`src/lastView.js`), in the browser's `localStorage` under `haddoapp-last-view`: the filter field's text, the ticked spaces, and the top left book with the distance of its top edge from the top of the screen. When iOS has unloaded the app, it opens with the same filters and scrolls back to the same books on the screen.
 - Covers are loaded lazily: the browser only fetches those near the visible part of the page.
 - Tap a book to open its book page, over the grid:
   - the cover at the top, fitted into 60% of the screen height
@@ -149,6 +156,10 @@ flowchart LR
     page --> swipe["src/swipe.js (isSwipeRight)"]
     app --> sheet["src/TagSheet.jsx (the tag sheet)"]
     sheet --> tags["src/tagSheet.js (countTags, sortTagCounts, headingLetter, ...)"]
+    app --> locsheet["src/LocationSheet.jsx (the location sheet)"]
+    app --> loc["src/locationFilter.js (locationTree, matchesLocation, toggleRoom, ...)"]
+    locsheet --> loc
+    app --> view["src/lastView.js (loadLastView, saveLastView, topLeftBook, ...)"]
     app --> save["src/saveTags.js (saveBookTags)"]
     app --> css["src/App.css"]
     html --> icon["src/assets/apple-touch-icon.png (home-screen icon)"]

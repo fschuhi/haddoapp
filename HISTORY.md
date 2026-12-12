@@ -9,6 +9,7 @@
 
 ---
 
+- **2026-12-11:** Easier to use: an x in the filter field, the "Ort" button with the location sheet (rooms and spaces, ticked as in Excel's filter), and the app opens where it was left: same filters, same books on the screen.
 - **2026-12-09:** One way for the books to reach the phone: `api/books`. `books.json`, `?from=file` and `src/booksUrl.js` are gone, and `make deploy` copies only the app.
 - **2026-12-09:** The README, the comments and `make help` name every server and database as `GLOSSARY.md` does, e.g. `server.py` on the NAS and `haddolib-copy.db` on the Mac.
 - **2026-12-08:** Tags from the iPhone, for real: ticked on the phone, stored in `haddolib.db` on the NAS, home on the Excel shelf after one `make sync`, and a change made in Excel back on the phone the same way.

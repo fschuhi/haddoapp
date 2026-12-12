@@ -8,9 +8,9 @@
 
 ## 📍 Current Session Pointer
 
-**Where we are:** Roadmap step 5 is done (2026-12-08): tags ticked on the iPhone go into `haddolib.db` on the NAS and come home to Excel with `make sync` in `haddolib`. Since 2026-12-09 the app loads its books only from `api/books` (`books.json` is gone), and the README and the comments name every server and database as `GLOSSARY.md` does. All tests green.
+**Where we are:** Roadmap step 6 is done (2026-12-11): an x in the filter field, the location sheet behind the "Ort" button (rooms and spaces), and each phone opens where it was left, with the same filters and the same books on the screen. With that, the app does everything planned for Christmas. All tests green.
 
-**What's next:** Roadmap step 6, "Easier to use": the location filter, the remembered start position and a clear button in the filter field (`TODO.md`). Then the final `make sync` and a check on both phones, with my wife's first tag (step 7).
+**What's next:** Roadmap step 7: the final `make sync` that brings the books added in the meantime to the NAS, and a check on both phones, with my wife's first tag.
 
 ---
 
@@ -29,6 +29,6 @@ A browser for the home library on the phone: browse the shelves by cover, narrow
 3. **Filtering** -- done, 24 November 2026: one filter field for title, authors and tags.
 4. **Book details** -- done, 24 and 29 November 2026: tap a book to see the cover, publisher, pages, binding, language, the location spelled out, tags, note, unusual workflow values and the synopsis.
 5. **Tagging from the phone** -- done, 6 and 8 December 2026: the app loads its books from `server.py` (`/api/books`), and the tag sheet on the book page writes tags back through it (`PUT /api/book-tags`). On the Mac on 6 December, on the NAS on 8 December, with the tags home in Excel after `make sync`.
-6. **Easier to use** -- open, before the deadline: a location filter (room, and also space and bin) and a start position that each phone remembers. Details in `TODO.md`.
+6. **Easier to use** -- done, 11 December 2026: an x in the filter field, the location sheet with rooms and spaces, and the last view that each phone remembers: its filters and the books on the screen.
 7. **Ready by the deadline:** a final `make sync` that brings the books added in the meantime to the NAS, and a check on both phones.
 8. **After the deadline:** more rooms. Better cover images, to be worked out between `haddolib` and haddoapp.
