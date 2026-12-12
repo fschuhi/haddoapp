@@ -54,7 +54,6 @@ src/tagSheet.js
 src/TagSheet.jsx
 
 ### --- Tests and fixtures data ---
-## src
 src/bookPageRows.test.js
 src/filter.test.js
 src/format.test.js

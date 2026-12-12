@@ -17,7 +17,7 @@ PYTHON ?= python3
 NAS_APP ?= /Volumes/docker/haddoapp
 
 # --- Tree (folders not shown in the project tree) ---
-TREE_IGNORE = node_modules|dist|build|.git|.idea|.vscode|.venv|__pycache__|.pytest_cache|tmp|data
+TREE_IGNORE = node_modules|dist|build|.git|.idea|.vscode|.venv|__pycache__|.pytest_cache|tmp
 
 # --- Phony targets ---
 .PHONY: all setup
